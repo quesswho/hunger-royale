@@ -1,0 +1,18 @@
+<section id="sensitivity" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result · evolved aggression</p>
+<h2 class="rise" style="--i:1">What moves the equilibrium</h2>
+</div>
+<div class="bars">
+<div class="bar rise" style="--i:2"><p class="lbl">Flee protects more, ρ = 0.25</p><div class="track"><div class="fill flee" style="width:153px;"></div></div><p class="val" style="color:#1F5FC2;">0.17</p></div>
+<div class="bar rise" style="--i:3"><p class="lbl">Small bounty, k = 4</p><div class="track"><div class="fill muted" style="width:288px;"></div></div><p class="val">0.32</p></div>
+<div class="bar rise" style="--i:4"><p class="lbl">Fixed arena</p><div class="track"><div class="fill muted" style="width:315px;"></div></div><p class="val">0.35</p></div>
+<div class="bar rise" style="--i:5"><p class="lbl">Low lethality, λ = 0.1</p><div class="track"><div class="fill muted" style="width:369px;"></div></div><p class="val">0.41</p></div>
+<div class="bar rise" style="--i:6"><p class="lbl"><b style="color:#14171F;">Base game</b></p><div class="track"><div class="fill" style="width:423px;"></div></div><p class="val">0.47</p></div>
+<div class="bar rise" style="--i:7"><p class="lbl">High lethality, λ = 0.5</p><div class="track"><div class="fill muted" style="width:504px;"></div></div><p class="val">0.56</p></div>
+<div class="bar rise" style="--i:8"><p class="lbl">Large bounty, k = 1</p><div class="track"><div class="fill muted" style="width:540px;"></div></div><p class="val">0.60</p></div>
+<div class="bar rise" style="--i:9"><p class="lbl">Flee protects less, ρ = 0.75</p><div class="track"><div class="fill fight" style="width:621px;"></div></div><p class="val" style="color:#B8461A;">0.69</p></div>
+</div>
+<p class="small fade" style="--i:11">Mean aggression after 150 generations. Damage ratio stays below 0.1 in every run.</p>
+<aside>Here is the evolved aggression for every setting we tried. The biggest effect comes from rho, the share of damage you take when fleeing. When fleeing protects more, aggression falls to 0.17; when it protects less, it rises to 0.69. That is the direction the two-player analysis predicts. A smaller bounty lowers aggression, a larger one raises it. Higher lethality also makes players more aggressive, which the two-player analysis does not explain: our guess is that a kill then happens before the opponent can escape. And removing the shrinking arena lowers aggression from 0.47 to 0.35, because longer matches make staying alive worth more. In every run the damage ratio stays below 0.1.</aside>
+</section>

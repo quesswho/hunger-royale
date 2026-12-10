@@ -1,0 +1,36 @@
+<section id="method" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Method</p>
+<h2 class="rise" style="--i:1">How we simulate evolution</h2>
+</div>
+<div class="row" style="align-items:center; gap:24px;">
+<div class="card ink rise" style="--i:2; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">1</p>
+<h3 style="font-size:40px;">Population</h3>
+<p style="font-size:28px;">36 strategies on a 6 × 6 grid of (a, d), equally common at first.</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:3; width:56px; height:28px; background:#8A8478;"></x-shape>
+<div class="card ink rise" style="--i:4; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">2</p>
+<h3 style="font-size:40px;">Play</h3>
+<p style="font-size:28px;">240 matches of 12 players drawn from the population.</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:5; width:56px; height:28px; background:#8A8478;"></x-shape>
+<div class="card ink rise" style="--i:6; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">3</p>
+<h3 style="font-size:40px;">Score</h3>
+<p style="font-size:28px;">Average final points for each strategy.</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:7; width:56px; height:28px; background:#8A8478;"></x-shape>
+<div class="card ink rise" style="--i:8; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">4</p>
+<h3 style="font-size:40px;">Update</h3>
+<p style="font-size:28px;">Above-average strategies grow, the rest shrink, plus a little mutation.</p>
+</div>
+</div>
+<div class="row fade" style="--i:10; align-items:center; gap:32px; border-top:1px solid #DED7C8; padding-top:40px;">
+<p class="big" style="font-size:96px;">× 150</p>
+<p style="font-size:32px; color:#14171F;">generations per run. This is the replicator dynamics: success makes a strategy more common.</p>
+</div>
+<aside>Here is how the simulation works. We start with a population spread over thirty-six strategies, a six-by-six grid of aggression and damage ratio, all equally common. In each generation we play two hundred and forty matches, each with twelve players drawn from the population. We compute the average final score of each strategy. Then strategies that scored above average become more common and the rest become rarer, with a little mutation so that no strategy disappears for good. That is the replicator dynamics, the standard model of evolution in game theory: success makes a strategy more common. We repeat this for a hundred and fifty generations. The simulation uses the same engine as the game you just played, and every run is seeded, so all of our results can be reproduced exactly.</aside>
+</section>

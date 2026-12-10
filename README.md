@@ -30,3 +30,17 @@ HOST_PIN=your-secret-pin pnpm start
 ```
 
 Serves both the built frontend and WebSocket server on a single port (`PORT`, default `3000`).
+
+### Seminar Presentation
+
+The same server also hosts the seminar slides at `/slides`. Slide 8 ("Your turn") embeds the live projector page, so the join QR code, lobby and match run inside the presentation.
+
+```bash
+pnpm build
+HOST_PIN=your-secret-pin pnpm start
+~/.local/bin/cloudflared tunnel --url http://localhost:3000   # public address for students' phones
+```
+
+Open `<address>/slides` on the classroom screen. Use the arrow keys or the buttons in the bottom-right corner to move between slides, and `F` for fullscreen. After clicking inside the live game, click outside it (or use the buttons) to get the arrow keys back. Unlock the host controls on slide 8 with the PIN to start the match.
+
+The slides are written in `slides/src/` (one `<section>` per file, order in `deck.json`). After editing them, run `python3 slides/build.py` to regenerate `public/slides/index.html`, then `pnpm build`.

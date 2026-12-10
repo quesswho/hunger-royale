@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunger Royale: Fight or Flee in a Shrinking Arena</title>
+<style>
+@font-face { font-family: 'Oswald'; src: url(fonts/Oswald.ttf); font-weight: 200 700; }
+@font-face { font-family: 'Inter'; src: url(fonts/Inter.ttf); font-weight: 100 900; }
+html, body { margin: 0; height: 100%; background: #07090E; overflow: hidden; }
+* { margin: 0; box-sizing: border-box; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: none !important; }
+#stage > section.active { display: flex !important; }
+aside { display: none !important; }
+ul { margin: 0; }
+x-shape { display: block; }
+x-shape[kind=arrow-right] { clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+iframe.embed { position: absolute; border: 0; background: transparent; }
+iframe.live { flex: 1; width: 100%; border: 1px solid #2B3347; border-radius: 20px; background: #0F172A; }
+body.presenter { background: #0B0E15; }
+body.presenter #stage { left: 24px; top: 70px; }
+#pnotes { display: none; }
+body.presenter #pnotes { display: flex; flex-direction: column; gap: 14px; position: fixed; right: 24px; top: 24px; bottom: 24px;
+  width: 36%; font: 400 22px/1.5 Inter, Arial, sans-serif; color: #EDE9E0; }
+#pnotes .bar { display: flex; justify-content: space-between; font-weight: 600; color: #FF8F5E; font-size: 20px; }
+#pnotes .text { flex: 1; overflow-y: auto; background: #151A26; border: 1px solid #2B3347; border-radius: 12px; padding: 20px 24px; }
+#pnotes .next { font-size: 18px; color: #A9B1C4; }
+#nav { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 10px; align-items: center;
+  font: 600 14px Inter, Arial, sans-serif; color: #A9B1C4; opacity: 0.25; transition: opacity 0.2s; z-index: 10; }
+#nav:hover { opacity: 1; }
+#nav button { font: inherit; color: #EDE9E0; background: #1A2030; border: 1px solid #2B3347; border-radius: 8px;
+  padding: 6px 12px; cursor: pointer; }
+
+:root {
+  --paper: #F4F1EA;
+  --paper2: #E9E4D8;
+  --ink: #14171F;
+  --body: #4A4F5C;
+  --muted: #8A8478;
+  --night: #10131C;
+  --night2: #1A2030;
+  --snow: #EDE9E0;
+  --haze: #A9B1C4;
+  --fight: #F0602A;
+  --fight-text: #B8461A;
+  --fight-soft: #FF8F5E;
+  --flee: #2F7BEA;
+  --flee-text: #1F5FC2;
+  --flee-soft: #7FB0FF;
+}
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--body);
+  font-size: 32px;
+  line-height: 1.4;
+}
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+section.dark { background: var(--night); color: var(--haze); }
+section.accent { background: var(--fight); color: var(--night); }
+
+h1, h2, h3 { font-family: 'Oswald', Arial, sans-serif; color: var(--ink); }
+.dark h1, .dark h2, .dark h3 { color: var(--snow); }
+
+h1 { font-size: 168px; font-weight: 700; line-height: 1.0; letter-spacing: 1px; text-transform: uppercase; }
+h2 { font-size: 80px; font-weight: 600; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.5px; }
+h3 { font-size: 44px; font-weight: 600; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.eyebrow {
+  font-size: 26px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--fight-text);
+}
+.dark .eyebrow { color: var(--fight-soft); }
+
+.lede { font-size: 40px; line-height: 1.3; color: var(--body); width: 1150px; }
+.dark .lede { color: var(--haze); }
+.small { font-size: 26px; line-height: 1.4; color: var(--muted); }
+
+.head { display: flex; flex-direction: column; gap: 20px; }
+
+/* Cards */
+.row { display: flex; gap: 40px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.card {
+  flex: 1; display: flex; flex-direction: column; gap: 16px;
+  background: #FBF9F4; border: 1px solid #DED7C8; border-radius: 20px; padding: 44px;
+}
+.card p { font-size: 30px; line-height: 1.4; }
+.card .tag { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.card.fight { border-top: 8px solid var(--fight); }
+.card.flee { border-top: 8px solid var(--flee); }
+.card.ink { border-top: 8px solid var(--ink); }
+.dark .card { background: var(--night2); border: 1px solid #2B3347; }
+.dark .card p { color: var(--haze); }
+
+/* Big numbers */
+.big { font-family: 'Oswald', Arial, sans-serif; font-weight: 700; font-size: 140px; line-height: 1; color: var(--ink); }
+.big.fight { color: var(--fight-text); }
+.big.flee { color: var(--flee-text); }
+.card .big { font-family: 'Oswald', Arial, sans-serif; font-weight: 700; font-size: 140px; line-height: 1; color: var(--ink); }
+.card .big.fight { color: var(--fight-text); }
+.card .big.flee { color: var(--flee-text); }
+.biglabel { font-size: 28px; line-height: 1.35; color: var(--body); }
+
+/* Formula band */
+.formula {
+  font-family: 'Oswald', Arial, sans-serif; font-weight: 500; font-size: 72px; line-height: 1.1;
+  color: var(--ink); letter-spacing: 1px;
+}
+
+/* Section dividers */
+.part { justify-content: center; gap: 32px; }
+.part .num { font-family: 'Oswald', Arial, sans-serif; font-size: 300px; font-weight: 700; line-height: 0.9; color: var(--fight); }
+.part h2 { font-size: 120px; }
+
+/* Matrix */
+.matrix { display: grid; grid-template-columns: 220px 420px 420px; gap: 12px; }
+.mcell {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+  border-radius: 16px; padding: 28px 16px;
+}
+.mhead { font-family: 'Oswald', Arial, sans-serif; font-size: 40px; font-weight: 600; text-transform: uppercase; color: var(--ink); }
+.mval { font-family: 'Oswald', Arial, sans-serif; font-size: 64px; font-weight: 500; color: var(--ink); }
+.mnote { font-size: 24px; color: var(--body); }
+.m-ff { background: #FBD9C8; }
+.m-fl { background: #F8E7D9; }
+.m-lf { background: #DCE8FB; }
+.m-ll { background: #E9E4D8; }
+
+/* Legend chips */
+.key { display: flex; align-items: center; gap: 16px; }
+.dot { width: 28px; height: 28px; border-radius: 50%; }
+.dot.fight { background: var(--fight); }
+.dot.flee { background: var(--flee); }
+.dot.ink { background: var(--ink); }
+.dot.muted { background: #9C968A; }
+.key p { font-size: 26px; color: var(--body); }
+.dark .key p { color: var(--haze); }
+
+/* Bars */
+.bars { display: flex; flex-direction: column; gap: 18px; }
+.bar { display: flex; align-items: center; gap: 28px; }
+.bar .lbl { width: 460px; font-size: 28px; color: var(--body); text-align: right; }
+.bar .track { width: 900px; height: 52px; background: #E6E0D2; border-radius: 10px; display: flex; overflow: hidden; }
+.bar .fill { height: 52px; border-radius: 10px; background: var(--ink); }
+.bar .fill.fight { background: var(--fight); }
+.bar .fill.flee { background: var(--flee); }
+.bar .fill.muted { background: #9C968A; }
+.bar .val { font-family: 'Oswald', Arial, sans-serif; font-size: 40px; font-weight: 600; color: var(--ink); width: 120px; }
+
+/* Steps */
+.step { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.step .sn { font-family: 'Oswald', Arial, sans-serif; font-size: 96px; font-weight: 700; line-height: 1; color: var(--fight); }
+.step p { font-size: 30px; line-height: 1.4; }
+.step .rule { height: 6px; border-radius: 3px; background: var(--ink); }
+
+/* Motion */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes fadein { from { opacity: 0; } }
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 130ms); }
+.fade { animation: fadein 0.9s ease-out both; animation-delay: calc(var(--i, 0) * 130ms); }
+
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0 }
+@keyframes count { from { --n: 0 } }
+.n { animation: count 1.4s ease-out both; }
+
+.fragment { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fragment.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" style="justify-content:space-between;" data-transition="fade">
+<div class="col" style="width:780px; gap:28px;">
+<p class="eyebrow rise" style="--i:0">ENM140 · Game theory and rationality</p>
+<h1 class="rise" style="--i:1">Hunger Royale</h1>
+<p class="lede rise" style="--i:2; width:760px; font-size:44px; color:#EDE9E0;">Fight or flee in a shrinking arena</p>
+</div>
+<div class="col fade" style="--i:4; width:780px; gap:28px;">
+<div class="row" style="gap:40px;">
+<div class="key"><div class="dot fight"></div><p>aggressive</p></div>
+<div class="key"><div class="dot flee"></div><p>cautious</p></div>
+</div>
+<p style="font-size:30px; color:#EDE9E0;">Erik Albinsson &amp; Sebastian Miles</p>
+<p class="small" style="color:#A9B1C4;">Group 7 · Seminar, 14 December 2026</p>
+</div>
+<iframe class="embed" sandbox="allow-scripts" style="position:absolute; left:968px; top:128px; width:824px; height:824px;" srcdoc="<!doctype html><html><head><meta charset=&quot;utf-8&quot;><style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{display:block}</style></head><body><canvas id=&quot;c&quot;></canvas><script>
+var c=document.getElementById('c'),g=c.getContext('2d'),W,H,S;
+function rs(){var d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0);S=Math.min(W,H)/2-10}
+addEventListener('resize',rs);rs();
+var FI=[240,96,42],FL=[47,123,234];
+function col(a,al){var r=FL.map(function(v,i){return Math.round(v+(FI[i]-v)*a)});return 'rgba('+r.join(',')+','+al+')'}
+var P,R,R0,t,fx,over,T0,DUR=760;
+function reset(){P=[];for(var i=0;i<14;i++){var an=i/14*Math.PI*2+(Math.random()-.5)*.5,r=Math.sqrt(Math.random())*.85;P.push({x:Math.cos(an)*r,y:Math.sin(an)*r,a:Math.random(),hp:1,alive:1,dead:0,act:'m'})}P.forEach(function(p){p.px=p.x;p.py=p.y;p.tx=p.x;p.ty=p.y;p.hp0=1});R=1;R0=1;t=0;fx=[];over=0}
+function step(){t++;R0=R;var nR=Math.max(.22,1-.022*t),k=nR/R;R=nR;fx=[];
+var A=P.filter(function(p){return p.alive});
+A.forEach(function(p){p.x=p.tx*k;p.y=p.ty*k;p.px=p.tx;p.py=p.ty;p.hp0=p.hp});
+P.forEach(function(p){if(!p.alive){p.dead++}});
+var opp=new Map();A.forEach(function(p){var b=null,bd=.18;A.forEach(function(q){if(q!==p){var d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;b=q}}});if(b)opp.set(p,b)});
+var dec=new Map();A.forEach(function(p){var o=opp.get(p);dec.set(p,o?(Math.random()<p.a?'f':'l'):'m')});
+A.forEach(function(p){var d=dec.get(p),o=opp.get(p);p.act=d;
+if(d==='m'){var an=Math.random()*Math.PI*2,l=(.05+Math.random()*.1)*R;p.tx=p.x+Math.cos(an)*l;p.ty=p.y+Math.sin(an)*l}
+else if(d==='l'){var dx=p.x-o.x,dy=p.y-o.y,n=Math.hypot(dx,dy)||1;p.tx=p.x+dx/n*.2*R;p.ty=p.y+dy/n*.2*R}
+else{p.tx=p.x;p.ty=p.y}
+var m=Math.hypot(p.tx,p.ty);if(m>R*.96){p.tx*=R*.96/m;p.ty*=R*.96/m}});
+A.forEach(function(p){if(dec.get(p)==='f'){var o=opp.get(p);o.dmg=(o.dmg||0)+.25*(dec.get(o)==='l'?.5:1);fx.push([p,o])}});
+A.forEach(function(p){if(p.dmg){p.hp=Math.max(0,p.hp-p.dmg);p.dmg=0;if(p.hp<=0){p.alive=0;p.dead=0}}});
+if(over){over++;if(over>4)reset()}else if(A.filter(function(p){return p.alive}).length<=2||t>60)over=1}
+function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
+reset();T0=performance.now();
+function draw(now){var u=Math.min(1,(now-T0)/DUR);if(u>=1){step();T0=now;u=0}
+var e=ease(u),cx=W/2,cy=H/2,rr=(R0+(R-R0)*e)*S;g.clearRect(0,0,W,H);
+g.setLineDash([6,8]);g.strokeStyle='rgba(120,132,160,.45)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,S,0,7);g.stroke();g.setLineDash([]);
+g.fillStyle='rgba(26,34,54,.9)';g.beginPath();g.arc(cx,cy,rr,0,7);g.fill();g.strokeStyle='rgba(127,176,255,.9)';g.lineWidth=3;g.stroke();
+function pos(p){return[cx+(p.x+(p.tx-p.x)*e)*S,cy+(p.y+(p.ty-p.y)*e)*S]}
+fx.forEach(function(f){var a=pos(f[0]),b=pos(f[1]);g.strokeStyle='rgba(240,96,42,'+(.95*(1-u*.6))+')';g.lineWidth=4;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});
+P.forEach(function(p){var q=pos(p);
+if(!p.alive){var al=Math.max(0,1-(p.dead+u)/3);if(al<=0)return;g.strokeStyle='rgba(140,150,170,'+al+')';g.lineWidth=3;g.beginPath();g.moveTo(q[0]-8,q[1]-8);g.lineTo(q[0]+8,q[1]+8);g.moveTo(q[0]+8,q[1]-8);g.lineTo(q[0]-8,q[1]+8);g.stroke();return}
+if(p.act==='l'){g.strokeStyle='rgba(127,176,255,.7)';g.lineWidth=3;g.beginPath();g.moveTo(cx+p.x*S,cy+p.y*S);g.lineTo(q[0],q[1]);g.stroke()}
+g.fillStyle=col(p.a,1);g.strokeStyle='#10131C';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],13,0,7);g.fill();g.stroke();
+var h=p.hp0+(p.hp-p.hp0)*e;g.fillStyle='rgba(237,233,224,.25)';g.fillRect(q[0]-15,q[1]-27,30,5);g.fillStyle='#EDE9E0';g.fillRect(q[0]-15,q[1]-27,30*h,5)});
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>" title="Live arena animation"></iframe>
+<aside>Welcome. We are Erik and Sebastian, and our project is called Hunger Royale. It is a game about one simple decision: when someone comes close, do you fight or do you run? What you see on the right is our simulation running live. Every dot is a player. Orange players are aggressive, blue ones are cautious. Orange lines are attacks, blue trails are players running away. And the circle keeps shrinking, which forces everyone together. Over the next half hour we will explain the game, analyse it with game theory, show what happens when we let strategies evolve, and in a few minutes you will get to play it yourselves.</aside>
+</section>
+<section id="question" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">The question</p>
+<h2 class="rise" style="--i:1">When is fighting worth it?</h2>
+</div>
+<div class="row">
+<div class="card fight rise" style="--i:2">
+<p class="tag">Biology</p>
+<h3>Animals</h3>
+<p>Contest a territory or retreat and look elsewhere.</p>
+</div>
+<div class="card fight rise" style="--i:3">
+<p class="tag">Economics</p>
+<h3>Firms</h3>
+<p>Start a price war or concede part of the market.</p>
+</div>
+<div class="card fight rise" style="--i:4">
+<p class="tag">Games</p>
+<h3>Players</h3>
+<p>Engage an opponent or slip away and survive.</p>
+</div>
+</div>
+<p class="lede fade" style="--i:6">Fighting can win the prize, but it costs strength you may need later. Retreating is safe, but it never wins anything.</p>
+<aside>Let us start with the question behind the project: when is fighting worth it? It shows up everywhere. Animals contest a territory or give up and look elsewhere. Firms start a price war or concede part of a market. And in battle royale video games, players decide whether to engage an opponent or slip away. The trade-off is always the same. Fighting can win you the prize, but it costs strength that you might need later. Retreating is safe, but you never win anything by retreating. That tension is what we want to understand.</aside>
+</section>
+<section id="hawkdove" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Background</p>
+<h2 class="rise" style="--i:1">The Hawk–Dove game</h2>
+</div>
+<div class="row" style="align-items:center; gap:96px;">
+<div class="matrix rise" style="--i:2; grid-template-columns:200px 300px 300px;">
+<div></div>
+<div class="mcell"><p class="mhead" style="color:#B8461A;">Hawk</p></div>
+<div class="mcell"><p class="mhead" style="color:#1F5FC2;">Dove</p></div>
+<div class="mcell" style="align-items:flex-start;"><p class="mhead" style="color:#B8461A;">Hawk</p></div>
+<div class="mcell m-ff"><p class="mval">(V−C)/2</p><p class="mnote">both fight</p></div>
+<div class="mcell m-fl"><p class="mval">V</p><p class="mnote">takes the prize</p></div>
+<div class="mcell" style="align-items:flex-start;"><p class="mhead" style="color:#1F5FC2;">Dove</p></div>
+<div class="mcell m-lf"><p class="mval">0</p><p class="mnote">backs off</p></div>
+<div class="mcell m-ll"><p class="mval">V/2</p><p class="mnote">share</p></div>
+</div>
+<div class="col rise" style="--i:4; flex:1; gap:28px;">
+<p class="tag" style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:#8A8478;">When the injury costs more than the prize, C &gt; V</p>
+<div class="col" style="gap:8px;">
+<p style="font-size:32px; color:#14171F; font-weight:600;">ESS: fight with probability</p>
+<p class="big fight" style="font-size:160px;">V / C</p>
+</div>
+<p class="biglabel">Neither always fighting nor always backing off is stable. The mix that no rare alternative can beat is the <b>evolutionarily stable strategy</b> (ESS).</p>
+</div>
+</div>
+<p class="small fade" style="--i:6">Maynard Smith &amp; Price (1973). Payoff to the row player; V is the prize, C the cost of injury.</p>
+<aside>Game theory has a classic model for exactly this, the Hawk–Dove game by Maynard Smith and Price. Two players compete for a prize worth V. A Hawk always fights, a Dove backs off if the other one fights. If two Hawks meet, they fight and one of them gets injured at cost C, so on average each gets V minus C over two. A Hawk against a Dove takes the whole prize. Two Doves share it. The interesting case is when the injury costs more than the prize. Then neither always fighting nor always backing off is stable. If everyone is a Dove, a Hawk does great; if everyone is a Hawk, a Dove does better. The stable mix is to fight with probability V over C. That is the evolutionarily stable strategy, or ESS: once everyone plays it, no rare alternative strategy can do better.</aside>
+</section>
+<section id="arena" class="dark" style="gap:32px;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Our game</p>
+<h2 class="rise" style="--i:1">Twelve players, one shrinking arena</h2>
+</div>
+<div style="position:relative; width:1664px; height:640px;">
+<img class="fade" style="--i:2; position:absolute; left:32px; top:0; width:1314px; height:640px; object-fit:contain;" src="img/arena.png" alt="Two snapshots of one simulated match: at round 5 twelve players are spread over a large arena; at round 30 the arena has shrunk to a third of its radius, nine players remain and several are fighting.">
+<p class="rise" style="--i:3; position:absolute; left:32px; top:0; width:400px; font-size:28px; font-weight:600; color:#EDE9E0;">Round 5 · 12 alive</p>
+<p class="rise" style="--i:4; position:absolute; left:690px; top:0; width:400px; font-size:28px; font-weight:600; color:#EDE9E0;">Round 30 · 9 alive</p>
+<div class="col rise" style="--i:5; position:absolute; left:1384px; top:80px; width:280px; gap:28px;">
+<div class="key"><div class="dot fight"></div><p>attack</p></div>
+<div class="key"><div class="dot flee"></div><p>flee</p></div>
+<p class="small" style="color:#A9B1C4;">Dot colour: how aggressive the player is. Bar: health left.</p>
+</div>
+</div>
+<aside>Our game takes that contest and puts it in space and time. Twelve players move around a circular arena. On the left is one match at round five: players are spread out and only a couple of them are close enough to interact. On the right is the same match at round thirty. The arena has shrunk to a third of its radius, three players are already eliminated, and almost everyone is now in an encounter. The dot colour shows how aggressive each player is, and the bar above each dot is their remaining health. So the Hawk–Dove question is no longer asked once. It is asked over and over, and it gets asked more and more often as the match goes on.</aside>
+</section>
+<section id="game" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Strategy</p>
+<h2 class="rise" style="--i:1">Two choices before the match</h2>
+</div>
+<div class="row" style="gap:48px;">
+<div class="card fight rise" style="--i:2; gap:28px; padding:56px;">
+<p class="tag">Aggression</p>
+<h3 style="font-size:72px;">a</h3>
+<p>The probability of fighting when an opponent comes within range. Otherwise you flee.</p>
+<div style="position:relative; width:640px; height:56px;">
+<div style="position:absolute; left:0; top:22px; width:640px; height:12px; border-radius:6px; background:#E3DCCD;"></div>
+<div style="position:absolute; left:0; top:22px; width:384px; height:12px; border-radius:6px; background:#F0602A;"></div>
+<div style="position:absolute; left:356px; top:0; width:56px; height:56px; border-radius:50%; background:#F0602A; border:6px solid #FBF9F4; box-sizing:border-box;"></div>
+</div>
+<div class="row" style="justify-content:space-between; width:640px;">
+<p class="small">always flee</p><p class="small">always fight</p>
+</div>
+</div>
+<div class="card ink rise" style="--i:3; gap:28px; padding:56px;">
+<p class="tag">Damage ratio</p>
+<h3 style="font-size:72px;">d</h3>
+<p>Splits a fixed budget between hitting hard and taking hits well.</p>
+<div style="position:relative; width:640px; height:56px;">
+<div style="position:absolute; left:0; top:22px; width:640px; height:12px; border-radius:6px; background:#E3DCCD;"></div>
+<div style="position:absolute; left:0; top:22px; width:128px; height:12px; border-radius:6px; background:#14171F;"></div>
+<div style="position:absolute; left:100px; top:0; width:56px; height:56px; border-radius:50%; background:#14171F; border:6px solid #FBF9F4; box-sizing:border-box;"></div>
+</div>
+<div class="row" style="justify-content:space-between; width:640px;">
+<p class="small">full defence</p><p class="small">full offence</p>
+</div>
+</div>
+</div>
+<p class="lede fade" style="--i:5">Both are fixed for the whole match. In the classroom version, students set them on their phones.</p>
+<aside>Before the match, every player makes two choices. The first is aggression, a. It is the probability that you fight when an opponent comes within range; otherwise you flee. So a equal to zero means you always run, and a equal to one means you always fight. This is our version of the Hawk probability. The second is the damage ratio, d. You have a fixed budget, and d splits it between hitting hard and being able to take hits. High d means you deal more damage but you are also easier to hurt. Both choices are fixed for the whole match, so you cannot change your mind when your health gets low. In the classroom version, you set these two sliders on your phone.</aside>
+</section>
+<section id="round" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Rules</p>
+<h2 class="rise" style="--i:1">One round in four steps</h2>
+</div>
+<div class="row" style="gap:56px;">
+<div class="step rise" style="--i:2">
+<p class="sn">1</p><div class="rule"></div>
+<h3>Meet</h3>
+<p>Another player within the fight radius means an encounter with the nearest one.</p>
+</div>
+<div class="step rise" style="--i:3">
+<p class="sn">2</p><div class="rule"></div>
+<h3>Decide</h3>
+<p>Each side fights with probability <i>a</i>, otherwise flees. Both choose at once.</p>
+</div>
+<div class="step rise" style="--i:4">
+<p class="sn">3</p><div class="rule"></div>
+<h3>Move</h3>
+<p>Fighters hold their ground, fleers run away, everyone else wanders.</p>
+</div>
+<div class="step rise" style="--i:5">
+<p class="sn">4</p><div class="rule"></div>
+<h3>Hit</h3>
+<p>A fighter hits its target. More <i>d</i> hits harder but leaves you easier to hurt. A fleeing target takes half.</p>
+</div>
+</div>
+<div class="row fade" style="--i:7; align-items:center; gap:32px; border-top:1px solid #DED7C8; padding-top:40px;">
+<p class="eyebrow" style="color:#1F5FC2;">Then</p>
+<p style="font-size:32px; color:#14171F;">The arena shrinks: <b>R(t) = max(22, 100 − 2.2t)</b>, reaching its minimum after 35 rounds.</p>
+</div>
+<aside>Every round has four steps, and all players act at the same time. First, meet: if another player is within the fight radius, you are in an encounter with the nearest one. Second, decide: each side fights with probability a, otherwise it flees, and both choose simultaneously without knowing what the other will do. Third, move: fighters hold their ground, fleeing players run away from their opponent, and everyone else wanders randomly. Fourth, hit: a fighter damages its target. More d hits harder but leaves you easier to hurt, and a target that is fleeing only takes half the damage. Then the arena shrinks a little, until it reaches its minimum size after thirty-five rounds.</aside>
+</section>
+<section id="payoffs" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Rules</p>
+<h2 class="rise" style="--i:1">How players score</h2>
+</div>
+<div class="row" style="gap:48px;">
+<div class="card flee rise" style="--i:2; gap:20px; padding:56px;">
+<p class="big flee">+10</p>
+<h3>Per round survived</h3>
+<p>The same everywhere in the arena. Staying alive pays steadily.</p>
+</div>
+<div class="card fight rise" style="--i:3; gap:20px; padding:56px;">
+<p class="big fight">½ × P</p>
+<h3>Per elimination</h3>
+<p>Half the victim’s score. High scorers become valuable targets.</p>
+</div>
+<div class="card ink rise" style="--i:4; gap:20px; padding:56px;">
+<p class="big">20</p>
+<h3>Rounds without damage</h3>
+<p>End the match, as does a single survivor. Highest score wins.</p>
+</div>
+</div>
+<p class="small fade" style="--i:6">Every player starts with full health and 20 points. Eliminated players keep their points.</p>
+<aside>How do you win? You earn ten points for every round you survive, and that is the same everywhere in the arena. When you eliminate someone, you get half of their score as a bounty. That means players who have survived a long time and built up a big score become valuable targets. A match ends when only one player is left, or when twenty rounds pass with no damage at all. That second rule matters, because two players who never fight would otherwise wander forever. Whoever has the highest score at the end wins. You start with full health and twenty points, and you keep your points even if you are eliminated.</aside>
+</section>
+<section id="play" class="dark" style="gap:28px; padding:96px 128px 64px;">
+<div class="row" style="align-items:flex-end; justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Live tournament</p>
+<h2 class="rise" style="--i:1">Your turn</h2>
+</div>
+<p class="rise" style="--i:2; font-size:30px; color:#EDE9E0; text-align:right;">Scan the code · choose aggression and damage ratio · lock in</p>
+</div>
+<iframe class="live fade" style="--i:3" src="/projector" title="Live Hunger Royale tournament: join code, lobby and arena"></iframe>
+<aside>Now it is your turn. Take out your phones and scan the QR code. Enter a name, set your aggression and damage ratio, and press lock in. Think about what you have heard so far: fighting can win you bounties, but running keeps you alive and earning points. Once most of you have joined, we will fill the remaining places with bots and start the match. Presenter: unlock the host controls with the PIN, use plus six bots if fewer than twelve people join, then press Start Tournament. The match takes about a minute and a half. While it runs, point out the arena shrinking and the leaderboard. Remember your strategy, because later we will compare it with what evolution selects.</aside>
+</section>
+<section id="part1" class="dark part" data-transition="fade">
+<p class="num rise" style="--i:0">01</p>
+<h2 class="rise" style="--i:1">One encounter</h2>
+<p class="lede rise" style="--i:2">Two players meet. When should you fight, and how should you split your budget?</p>
+<aside>So that was the game. Now let us analyse it, starting with the simplest possible case: two players and a single encounter. The question is the one you just faced on your phone. When should you fight, and how should you split your budget between offence and defence?</aside>
+</section>
+<section id="matrix" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Analysis</p>
+<h2 class="rise" style="--i:1">Fight or flee as a 2×2 game</h2>
+</div>
+<div class="row" style="align-items:center; gap:96px;">
+<div class="matrix rise" style="--i:2; grid-template-columns:200px 320px 320px;">
+<div></div>
+<div class="mcell"><p class="mhead" style="color:#B8461A;">Fight</p></div>
+<div class="mcell"><p class="mhead" style="color:#1F5FC2;">Flee</p></div>
+<div class="mcell" style="align-items:flex-start;"><p class="mhead" style="color:#B8461A;">Fight</p></div>
+<div class="mcell m-ff"><p class="mval">B − C</p><p class="mnote">both get hit</p></div>
+<div class="mcell m-fl"><p class="mval">ρB</p><p class="mnote">hit a runner</p></div>
+<div class="mcell" style="align-items:flex-start;"><p class="mhead" style="color:#1F5FC2;">Flee</p></div>
+<div class="mcell m-lf"><p class="mval">−ρC</p><p class="mnote">take a glancing hit</p></div>
+<div class="mcell m-ll"><p class="mval">0</p><p class="mnote">nothing happens</p></div>
+</div>
+<div class="col" style="flex:1; gap:36px;">
+<div class="col rise" style="--i:3; gap:8px;">
+<p style="font-size:32px; color:#14171F;"><b>B</b> value of dealing one unit of damage</p>
+<p style="font-size:32px; color:#14171F;"><b>C</b> cost of losing one unit of health</p>
+<p style="font-size:32px; color:#14171F;"><b>ρ</b> share of damage a fleeing player still takes</p>
+</div>
+<div class="col rise" style="--i:5; gap:12px; border-top:1px solid #DED7C8; padding-top:36px;">
+<p style="font-size:32px; color:#14171F; font-weight:600;">A Hawk–Dove game whenever</p>
+<p class="formula" style="color:#B8461A;">C &gt; B / (1 − ρ)</p>
+<p class="biglabel">With ρ = ½: when health is worth more than twice what damage is worth.</p>
+</div>
+</div>
+</div>
+<p class="small fade" style="--i:7">Payoff to the row player in one encounter, with one hit normalised to one unit of damage.</p>
+<aside>We can write one encounter as a two-by-two game, just like Hawk–Dove. We need three quantities. B is the value of dealing one unit of damage, because it brings an opponent closer to elimination and a bounty. C is the cost of losing one unit of health, because it brings you closer to elimination and you lose future survival points. And rho is the share of damage a fleeing player still takes, which is one half in our game. If both fight, both get hit: B minus C. If you fight and they flee, you land a glancing hit on a runner: rho times B. If you flee and they fight, you take that glancing hit: minus rho times C. If both flee, nothing happens. This turns out to be a Hawk–Dove game whenever C is greater than B over one minus rho. With rho equal to one half, that is whenever health is worth more than twice what damage is worth.</aside>
+</section>
+<section id="ess" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Analysis</p>
+<h2 class="rise" style="--i:1">The evolutionarily stable strategy</h2>
+</div>
+<div class="row" style="align-items:center; gap:96px;">
+<div class="col" style="width:708px; gap:40px;">
+<div class="col rise" style="--i:2; gap:8px;">
+<p class="tag" style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:#8A8478;">Aggression</p>
+<p class="formula" style="font-size:60px;">a* = <span style="color:#B8461A;">ρ/(1−ρ)</span> · B/(C−B)</p>
+</div>
+<div class="col rise" style="--i:3; gap:8px;">
+<p class="tag" style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:#8A8478;">Damage ratio</p>
+<p class="formula">d* = 0</p>
+</div>
+<p class="biglabel rise" style="--i:4">For ρ ≥ ½. Fight sometimes, defend fully. The less fleeing protects, the more you should fight. Offence only pays once everyone always fights (C &lt; 2B).</p>
+</div>
+<div class="col fade" style="--i:5; gap:20px;">
+<img src="img/baseline.png" alt="Equilibrium aggression falls as C/B rises: for rho 0.5 it is 1 up to C/B = 2 and then falls towards 0.2; for rho 0.75 it stays at 1 until C/B = 4. Equilibrium damage ratio is positive only below C/B = 2." style="width:860px; height:560px; object-fit:contain;">
+<div class="row" style="gap:36px; padding-left:100px;">
+<div class="key"><div class="dot ink"></div><p>a*, ρ = 0.5</p></div>
+<div class="key"><div class="dot fight"></div><p>a*, ρ = 0.75</p></div>
+<div class="key"><div class="dot flee"></div><p>d*</p></div>
+</div>
+</div>
+</div>
+<aside>Solving this game gives the evolutionarily stable strategy. For aggression, you fight with probability rho over one minus rho, times B over C minus B. The first factor is the interesting one: the less fleeing protects you, the larger rho, and the more you should fight. For the damage ratio, the answer is zero: defend fully. The reason is that you only benefit from offence when you fight, but you suffer from it whenever you are hit. Offence only pays once everyone always fights, which happens when C is less than two B. The chart shows aggression falling as health becomes more valuable, in black for rho equal to a half and in orange for rho equal to three quarters. One caveat: this result holds for rho at least one half, which includes our base game.</aside>
+</section>
+<section id="twist" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Analysis</p>
+<h2 class="rise" style="--i:1">One damage ratio, two jobs</h2>
+</div>
+<div class="row" style="gap:48px;">
+<div class="card flee rise" style="--i:2; padding:56px;">
+<p class="tag">When you flee</p>
+<h3>You only take damage</h3>
+<p>So you want full defence: <b>d = 0</b>.</p>
+</div>
+<div class="card fight rise" style="--i:3; padding:56px;">
+<p class="tag">When you fight</p>
+<h3>You also deal damage</h3>
+<p>So some offence can pay: <b>d &gt; 0</b>.</p>
+</div>
+</div>
+<div class="row fade" style="--i:5; align-items:center; gap:48px; background:#14171F; border-radius:20px; padding:48px 56px;">
+<p class="big" style="color:#FF8F5E; font-size:96px; white-space:nowrap;">ρ &lt; ½</p>
+<p style="font-size:34px; line-height:1.35; color:#EDE9E0;">When fleeing protects a lot, no single <i>d</i> suits both actions. The population may split into fighting and fleeing specialists.</p>
+</div>
+<aside>Here is why the result needs rho to be at least one half. The damage ratio is chosen once, but it has to serve two different actions. When you flee, you only ever take damage, so you want full defence. When you fight, you also deal damage, so some offence can pay. If fleeing protects you a lot, meaning rho is below one half, these two pull too far apart. No single strategy suits both, and a player who always fights and invests in damage can invade. The analysis then suggests the population could split into two kinds of specialists: fighters who invest in offence and runners who invest in defence. In biology this kind of split is called evolutionary branching. We have not analysed this case fully, and it is one of our next steps.</aside>
+</section>
+<section id="part2" class="dark part" data-transition="fade">
+<p class="num rise" style="--i:0">02</p>
+<h2 class="rise" style="--i:1">Twelve players</h2>
+<p class="lede rise" style="--i:2">We simulate full matches and let the population of strategies evolve.</p>
+<aside>The two-player analysis leaves a lot out: twelve players, a shrinking arena, health that carries over between rounds, bounties that grow over time. So in part two we simulate full matches and let the population of strategies evolve.</aside>
+</section>
+<section id="method" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Method</p>
+<h2 class="rise" style="--i:1">How we simulate evolution</h2>
+</div>
+<div class="row" style="align-items:center; gap:24px;">
+<div class="card ink rise" style="--i:2; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">1</p>
+<h3 style="font-size:40px;">Population</h3>
+<p style="font-size:28px;">36 strategies on a 6 × 6 grid of (a, d), equally common at first.</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:3; width:56px; height:28px; background:#8A8478;"></x-shape>
+<div class="card ink rise" style="--i:4; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">2</p>
+<h3 style="font-size:40px;">Play</h3>
+<p style="font-size:28px;">240 matches of 12 players drawn from the population.</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:5; width:56px; height:28px; background:#8A8478;"></x-shape>
+<div class="card ink rise" style="--i:6; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">3</p>
+<h3 style="font-size:40px;">Score</h3>
+<p style="font-size:28px;">Average final points for each strategy.</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:7; width:56px; height:28px; background:#8A8478;"></x-shape>
+<div class="card ink rise" style="--i:8; padding:40px;">
+<p class="sn" style="font-family:'Oswald', Arial, sans-serif; font-size:64px; font-weight:700; line-height:1; color:#F0602A;">4</p>
+<h3 style="font-size:40px;">Update</h3>
+<p style="font-size:28px;">Above-average strategies grow, the rest shrink, plus a little mutation.</p>
+</div>
+</div>
+<div class="row fade" style="--i:10; align-items:center; gap:32px; border-top:1px solid #DED7C8; padding-top:40px;">
+<p class="big" style="font-size:96px;">× 150</p>
+<p style="font-size:32px; color:#14171F;">generations per run. This is the replicator dynamics: success makes a strategy more common.</p>
+</div>
+<aside>Here is how the simulation works. We start with a population spread over thirty-six strategies, a six-by-six grid of aggression and damage ratio, all equally common. In each generation we play two hundred and forty matches, each with twelve players drawn from the population. We compute the average final score of each strategy. Then strategies that scored above average become more common and the rest become rarer, with a little mutation so that no strategy disappears for good. That is the replicator dynamics, the standard model of evolution in game theory: success makes a strategy more common. We repeat this for a hundred and fifty generations. The simulation uses the same engine as the game you just played, and every run is seeded, so all of our results can be reproduced exactly.</aside>
+</section>
+<section id="conflict" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result</p>
+<h2 class="rise" style="--i:1">When the fighting happens</h2>
+</div>
+<div class="row" style="align-items:center; gap:72px;">
+<div class="col" style="width:500px; gap:48px;">
+<div class="col rise" style="--i:2; gap:8px;">
+<p class="big n" style="color:#8A8478;">13%</p>
+<p class="biglabel">of living players in an encounter in round 1</p>
+</div>
+<div class="col rise" style="--i:3; gap:8px;">
+<p class="big fight n">79%</p>
+<p class="biglabel">in round 35, when the arena reaches its minimum size</p>
+</div>
+</div>
+<div class="col fade" style="--i:4; gap:16px;">
+<img src="img/encounters.png" alt="Share of living players in an encounter by round. In the shrinking arena it rises from 13 percent to a peak of 79 percent at round 35, then falls; in a fixed arena it stays near 12 percent and slowly declines." style="width:1060px; height:600px; object-fit:contain;">
+<div class="row" style="gap:40px; padding-left:106px;">
+<div class="key"><div class="dot ink"></div><p>shrinking arena</p></div>
+<div class="key"><div class="dot muted"></div><p>fixed arena</p></div>
+</div>
+</div>
+</div>
+<p class="small fade" style="--i:6">3,000 matches of 12 players with random strategies.</p>
+<aside>First, what does the shrinking arena actually do? We played three thousand matches with random strategies and counted how many living players were in an encounter each round. In round one it is thirteen percent. It then climbs steadily and peaks at seventy-nine percent in round thirty-five, exactly when the arena reaches its minimum size. After that it falls again, because most players have been eliminated. The grey line is the same game in an arena that does not shrink: it stays around twelve percent the whole time. So the shrinking arena does not just make fights more likely, it concentrates almost all of the fighting into one short window near the end of the shrink.</aside>
+</section>
+<section id="landscape" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result</p>
+<h2 class="rise" style="--i:1">Against random opponents</h2>
+</div>
+<div class="row" style="align-items:center; gap:96px;">
+<div class="col fade" style="--i:2; gap:16px;">
+<img src="img/landscape.png" alt="Heatmap of mean final score over aggression and damage ratio. Scores are highest for aggression between about 0.4 and 0.8 with a low damage ratio, peaking at 764 points, and lowest for never fighting with full offence." style="width:690px; height:636px; object-fit:contain;">
+<p class="small" style="padding-left:104px;">Darker = higher mean score</p>
+</div>
+<div class="col" style="flex:1; gap:44px;">
+<div class="col rise" style="--i:3; gap:6px;">
+<p class="tag" style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:#B8461A;">Best</p>
+<p class="big" style="font-size:112px;">764 pts</p>
+<p class="biglabel">Fight fairly often (a ≈ 0.6–0.8) and defend (d ≈ 0)</p>
+</div>
+<div class="col rise" style="--i:4; gap:6px;">
+<p class="tag" style="font-size:26px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:#8A8478;">Worst</p>
+<p class="big" style="font-size:112px; color:#8A8478;">459 pts</p>
+<p class="biglabel">Never fight but invest in offence (a = 0, d = 1)</p>
+</div>
+</div>
+</div>
+<p class="small fade" style="--i:6">One focal player against 11 opponents with uniformly random strategies; 400 matches per cell.</p>
+<aside>Next, which strategy is best if your opponents choose at random, like a classroom where nobody has played before? We placed one player at each point of an eleven-by-eleven grid and played four hundred matches per point against eleven random opponents. Darker means a higher average score. The best strategies fight fairly often, aggression around 0.6 to 0.8, with almost full defence. They score about 764 points on average. The worst strategy is to never fight but invest everything in offence, which wastes the whole budget: 459 points. In general, the score rises with aggression up to a point and falls steadily as the damage ratio grows.</aside>
+</section>
+<section id="pacifist" class="accent" style="justify-content:center; gap:40px;">
+<p class="eyebrow rise" style="--i:0; color:#10131C;">Never fighting</p>
+<p class="rise" style="--i:1; font-family:'Oswald', Arial, sans-serif; font-weight:700; font-size:260px; line-height:0.95; color:#10131C;">2 wins</p>
+<p class="rise" style="--i:2; font-family:'Oswald', Arial, sans-serif; font-weight:500; font-size:72px; line-height:1.1; color:#10131C; text-transform:uppercase;">in 4,400 matches</p>
+<p class="rise" style="--i:4; font-size:36px; line-height:1.35; color:#10131C; width:1100px;">Players who always flee and defend fully survive more often than anyone (30% of matches), but without kills they almost never finish on top.</p>
+<aside>One result surprised us. Players who never fight and defend fully survive more often than any other strategy: in about thirty percent of matches. But they almost never finish on top. In four thousand four hundred matches, a player who never fights was never the outright winner. The two matches counted here were in fact three-way ties for first place: three survivors with exactly the same score, because none of them had made a kill. Without bounties, survival points alone are not enough to beat players who fight.</aside>
+</section>
+<section id="evolved" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result</p>
+<h2 class="rise" style="--i:1">What evolution selects</h2>
+</div>
+<div class="row" style="align-items:center; gap:72px;">
+<div class="col" style="width:500px; gap:48px;">
+<div class="col rise" style="--i:2; gap:8px;">
+<p class="big fight">0.47</p>
+<p class="biglabel">evolved aggression: fight in about half of encounters</p>
+</div>
+<div class="col rise" style="--i:3; gap:8px;">
+<p class="big flee">≈ 0</p>
+<p class="biglabel">evolved damage ratio: defend fully</p>
+</div>
+</div>
+<div class="col fade" style="--i:4; gap:16px;">
+<img src="img/replicator.png" alt="Population mean aggression over 150 generations. It settles at 0.69 when fleeing protects less, 0.47 in the base game, 0.35 in a fixed arena and 0.17 when fleeing protects more. The base game's mean damage ratio falls from 0.5 to almost zero." style="width:1060px; height:600px; object-fit:contain;">
+</div>
+</div>
+<p class="small fade" style="--i:6">Each line is one population evolving for 150 generations. Two independent runs of the base game agree within 0.01.</p>
+<aside>Now we let the population evolve. In the base game, the population settles at an aggression of 0.47: players fight in roughly half of their encounters. The damage ratio drops steadily towards zero, so evolution selects full defence, exactly as the two-player analysis predicted. Two independent runs agree to within 0.01. Notice that this is less aggressive than the best response to random opponents, which was around 0.6 to 0.8. That is the Hawk–Dove logic: against random opponents many players rarely fight back, so aggression pays. Once the whole population is moderately aggressive, opponents fight back more often, and fighting becomes costlier. The coloured lines show what happens when we change how much fleeing protects; that is the next slide. How does this compare with what you chose on your phones?</aside>
+</section>
+<section id="sensitivity" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result · evolved aggression</p>
+<h2 class="rise" style="--i:1">What moves the equilibrium</h2>
+</div>
+<div class="bars">
+<div class="bar rise" style="--i:2"><p class="lbl">Flee protects more, ρ = 0.25</p><div class="track"><div class="fill flee" style="width:153px;"></div></div><p class="val" style="color:#1F5FC2;">0.17</p></div>
+<div class="bar rise" style="--i:3"><p class="lbl">Small bounty, k = 4</p><div class="track"><div class="fill muted" style="width:288px;"></div></div><p class="val">0.32</p></div>
+<div class="bar rise" style="--i:4"><p class="lbl">Fixed arena</p><div class="track"><div class="fill muted" style="width:315px;"></div></div><p class="val">0.35</p></div>
+<div class="bar rise" style="--i:5"><p class="lbl">Low lethality, λ = 0.1</p><div class="track"><div class="fill muted" style="width:369px;"></div></div><p class="val">0.41</p></div>
+<div class="bar rise" style="--i:6"><p class="lbl"><b style="color:#14171F;">Base game</b></p><div class="track"><div class="fill" style="width:423px;"></div></div><p class="val">0.47</p></div>
+<div class="bar rise" style="--i:7"><p class="lbl">High lethality, λ = 0.5</p><div class="track"><div class="fill muted" style="width:504px;"></div></div><p class="val">0.56</p></div>
+<div class="bar rise" style="--i:8"><p class="lbl">Large bounty, k = 1</p><div class="track"><div class="fill muted" style="width:540px;"></div></div><p class="val">0.60</p></div>
+<div class="bar rise" style="--i:9"><p class="lbl">Flee protects less, ρ = 0.75</p><div class="track"><div class="fill fight" style="width:621px;"></div></div><p class="val" style="color:#B8461A;">0.69</p></div>
+</div>
+<p class="small fade" style="--i:11">Mean aggression after 150 generations. Damage ratio stays below 0.1 in every run.</p>
+<aside>Here is the evolved aggression for every setting we tried. The biggest effect comes from rho, the share of damage you take when fleeing. When fleeing protects more, aggression falls to 0.17; when it protects less, it rises to 0.69. That is the direction the two-player analysis predicts. A smaller bounty lowers aggression, a larger one raises it. Higher lethality also makes players more aggressive, which the two-player analysis does not explain: our guess is that a kill then happens before the opponent can escape. And removing the shrinking arena lowers aggression from 0.47 to 0.35, because longer matches make staying alive worth more. In every run the damage ratio stays below 0.1.</aside>
+</section>
+<section id="takeaways" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Conclusions</p>
+<h2 class="rise" style="--i:1">Three takeaways</h2>
+</div>
+<div class="row" style="gap:56px; margin-top:auto; margin-bottom:auto; align-items:flex-start;">
+<div class="step rise" style="--i:2">
+<p class="sn">1</p><div class="rule" style="background:#F0602A;"></div>
+<h3 style="font-size:52px;">Fleeing sets the price of fighting</h3>
+<p style="font-size:34px;">How much a retreat protects decides how often to fight, from 0.17 to 0.69, in the direction the two-player analysis predicts.</p>
+</div>
+<div class="step rise" style="--i:3">
+<p class="sn">2</p><div class="rule" style="background:#2F7BEA;"></div>
+<h3 style="font-size:52px;">Defence wins</h3>
+<p style="font-size:34px;">Investment in damage stays near zero unless almost everyone fights all the time.</p>
+</div>
+<div class="step rise" style="--i:4">
+<p class="sn">3</p><div class="rule"></div>
+<h3 style="font-size:52px;">The arena matters</h3>
+<p style="font-size:34px;">Shrinking packs the fights into a short window and raises evolved aggression from 0.35 to 0.47.</p>
+</div>
+</div>
+<aside>So, three takeaways. First, fleeing sets the price of fighting. How much a retreat protects you decides how often you should fight, and it moves the evolved aggression from 0.17 to 0.69. Second, defence wins. Investment in damage stays near zero unless almost everyone fights all the time. Third, the arena matters. The shrinking boundary packs the fighting into a short window, and by making matches shorter it raises the evolved aggression from 0.35 to 0.47.</aside>
+</section>
+<section id="limits" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Conclusions</p>
+<h2 class="rise" style="--i:1">Limitations and next steps</h2>
+</div>
+<div class="row" style="gap:48px; flex:1;">
+<div class="card ink rise" style="--i:2; padding:60px; gap:36px;">
+<h3>Limitations</h3>
+<ul style="font-size:34px; line-height:1.4; display:flex; flex-direction:column; gap:28px; padding-left:36px;">
+<li>Strategies can’t react to health or time.</li>
+<li>The two-player analysis ignores crowds, where a fighter can be hit from several sides.</li>
+<li>Most matches end by the 20-round stalemate rule.</li>
+<li>Coarse 6 × 6 grid and one run per setting.</li>
+</ul>
+</div>
+<div class="card fight rise" style="--i:3; padding:60px; gap:36px;">
+<h3>Next steps</h3>
+<ul style="font-size:34px; line-height:1.4; display:flex; flex-direction:column; gap:28px; padding-left:36px;">
+<li>Select on winning, not average score.</li>
+<li>Test whether fighting and fleeing specialists emerge when ρ &lt; ½.</li>
+<li>Add a round limit, then study health regeneration.</li>
+</ul>
+</div>
+</div>
+<aside>Our model has clear limitations. Strategies are fixed for the whole match, so players cannot react to their health or to how far the match has gone, even though the analysis suggests the best aggression changes over time. The two-player analysis ignores crowds: in a real match a fighter stands still and can be hit by several players at once, while only hitting back at one. Most matches end by the twenty-round stalemate rule, which is a modelling choice. And our grid is coarse, with one run per setting. As next steps, we want to select on winning instead of average score, since that is what the tournament rewards; test whether fighting and fleeing specialists really emerge when rho is below one half; and add a round limit, so that we can study health regeneration.</aside>
+</section>
+<section id="end" class="dark" style="justify-content:space-between;">
+<div class="col" style="width:780px; gap:28px;">
+<p class="eyebrow rise" style="--i:0">Thank you</p>
+<h1 class="rise" style="--i:1; font-size:136px; white-space:nowrap;">Questions?</h1>
+<p class="lede rise" style="--i:2; width:760px; font-size:40px; color:#EDE9E0;">Fight in about half your encounters, and defend fully.</p>
+</div>
+<div class="col fade" style="--i:4; width:780px; gap:20px;">
+<p style="font-size:30px; color:#EDE9E0;">Erik Albinsson &amp; Sebastian Miles</p>
+<p class="small" style="color:#A9B1C4;">Group 7 · ENM140 Game theory and rationality</p>
+</div>
+<iframe class="embed" sandbox="allow-scripts" style="position:absolute; left:968px; top:128px; width:824px; height:824px;" srcdoc="<!doctype html><html><head><meta charset=&quot;utf-8&quot;><style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{display:block}</style></head><body><canvas id=&quot;c&quot;></canvas><script>
+var c=document.getElementById('c'),g=c.getContext('2d'),W,H,S;
+function rs(){var d=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0);S=Math.min(W,H)/2-10}
+addEventListener('resize',rs);rs();
+var FI=[240,96,42],FL=[47,123,234];
+function col(a,al){var r=FL.map(function(v,i){return Math.round(v+(FI[i]-v)*a)});return 'rgba('+r.join(',')+','+al+')'}
+var P,R,R0,t,fx,over,T0,DUR=760;
+function reset(){P=[];for(var i=0;i<14;i++){var an=i/14*Math.PI*2+(Math.random()-.5)*.5,r=Math.sqrt(Math.random())*.85;P.push({x:Math.cos(an)*r,y:Math.sin(an)*r,a:Math.random(),hp:1,alive:1,dead:0,act:'m'})}P.forEach(function(p){p.px=p.x;p.py=p.y;p.tx=p.x;p.ty=p.y;p.hp0=1});R=1;R0=1;t=0;fx=[];over=0}
+function step(){t++;R0=R;var nR=Math.max(.22,1-.022*t),k=nR/R;R=nR;fx=[];
+var A=P.filter(function(p){return p.alive});
+A.forEach(function(p){p.x=p.tx*k;p.y=p.ty*k;p.px=p.tx;p.py=p.ty;p.hp0=p.hp});
+P.forEach(function(p){if(!p.alive){p.dead++}});
+var opp=new Map();A.forEach(function(p){var b=null,bd=.18;A.forEach(function(q){if(q!==p){var d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;b=q}}});if(b)opp.set(p,b)});
+var dec=new Map();A.forEach(function(p){var o=opp.get(p);dec.set(p,o?(Math.random()<p.a?'f':'l'):'m')});
+A.forEach(function(p){var d=dec.get(p),o=opp.get(p);p.act=d;
+if(d==='m'){var an=Math.random()*Math.PI*2,l=(.05+Math.random()*.1)*R;p.tx=p.x+Math.cos(an)*l;p.ty=p.y+Math.sin(an)*l}
+else if(d==='l'){var dx=p.x-o.x,dy=p.y-o.y,n=Math.hypot(dx,dy)||1;p.tx=p.x+dx/n*.2*R;p.ty=p.y+dy/n*.2*R}
+else{p.tx=p.x;p.ty=p.y}
+var m=Math.hypot(p.tx,p.ty);if(m>R*.96){p.tx*=R*.96/m;p.ty*=R*.96/m}});
+A.forEach(function(p){if(dec.get(p)==='f'){var o=opp.get(p);o.dmg=(o.dmg||0)+.25*(dec.get(o)==='l'?.5:1);fx.push([p,o])}});
+A.forEach(function(p){if(p.dmg){p.hp=Math.max(0,p.hp-p.dmg);p.dmg=0;if(p.hp<=0){p.alive=0;p.dead=0}}});
+if(over){over++;if(over>4)reset()}else if(A.filter(function(p){return p.alive}).length<=2||t>60)over=1}
+function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
+reset();T0=performance.now();
+function draw(now){var u=Math.min(1,(now-T0)/DUR);if(u>=1){step();T0=now;u=0}
+var e=ease(u),cx=W/2,cy=H/2,rr=(R0+(R-R0)*e)*S;g.clearRect(0,0,W,H);
+g.setLineDash([6,8]);g.strokeStyle='rgba(120,132,160,.45)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,S,0,7);g.stroke();g.setLineDash([]);
+g.fillStyle='rgba(26,34,54,.9)';g.beginPath();g.arc(cx,cy,rr,0,7);g.fill();g.strokeStyle='rgba(127,176,255,.9)';g.lineWidth=3;g.stroke();
+function pos(p){return[cx+(p.x+(p.tx-p.x)*e)*S,cy+(p.y+(p.ty-p.y)*e)*S]}
+fx.forEach(function(f){var a=pos(f[0]),b=pos(f[1]);g.strokeStyle='rgba(240,96,42,'+(.95*(1-u*.6))+')';g.lineWidth=4;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});
+P.forEach(function(p){var q=pos(p);
+if(!p.alive){var al=Math.max(0,1-(p.dead+u)/3);if(al<=0)return;g.strokeStyle='rgba(140,150,170,'+al+')';g.lineWidth=3;g.beginPath();g.moveTo(q[0]-8,q[1]-8);g.lineTo(q[0]+8,q[1]+8);g.moveTo(q[0]+8,q[1]-8);g.lineTo(q[0]-8,q[1]+8);g.stroke();return}
+if(p.act==='l'){g.strokeStyle='rgba(127,176,255,.7)';g.lineWidth=3;g.beginPath();g.moveTo(cx+p.x*S,cy+p.y*S);g.lineTo(q[0],q[1]);g.stroke()}
+g.fillStyle=col(p.a,1);g.strokeStyle='#10131C';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],13,0,7);g.fill();g.stroke();
+var h=p.hp0+(p.hp-p.hp0)*e;g.fillStyle='rgba(237,233,224,.25)';g.fillRect(q[0]-15,q[1]-27,30,5);g.fillStyle='#EDE9E0';g.fillRect(q[0]-15,q[1]-27,30*h,5)});
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>" title="Live arena animation"></iframe>
+<aside>To sum up in one line: fight in about half your encounters, and defend fully. Thank you for listening. We are happy to take questions, and the arena on the right is still running if you want to watch a few more matches.</aside>
+</section>
+</div>
+<div id="pnotes"><div class="bar"><span id="pslide"></span><span id="ptime">0:00</span></div><div class="text" id="ptext"></div><div class="next" id="pnext"></div></div>
+<div id="nav"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button></div>
+<script>
+const slides = [...document.querySelectorAll('#stage > section')];
+const stage = document.getElementById('stage');
+const count = document.getElementById('count');
+let cur = 0;
+const presenter = new URLSearchParams(location.search).has('presenter');
+if (presenter) document.body.classList.add('presenter');
+const chan = 'BroadcastChannel' in window ? new BroadcastChannel('hunger-royale-slides') : null;
+const t0 = Date.now();
+function fit() {
+  if (presenter) {
+    const s = Math.min((innerWidth * 0.6 - 48) / 1920, (innerHeight - 100) / 1080);
+    stage.style.transform = `scale(${s})`;
+    return;
+  }
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+}
+function notesFor(k) { const a = slides[k] && slides[k].querySelector('aside'); return a ? a.textContent : ''; }
+function title(k) { const h = slides[k] && slides[k].querySelector('h1, h2'); return h ? h.textContent : ''; }
+setInterval(() => {
+  const el = document.getElementById('ptime'); if (!el) return;
+  const m = Math.floor((Date.now() - t0) / 60000), sec = Math.floor((Date.now() - t0) / 1000) % 60;
+  el.textContent = `${m}:${String(sec).padStart(2, '0')}`;
+}, 1000);
+function show(i, broadcast = true) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  if (broadcast && chan) chan.postMessage(cur);
+  if (presenter) {
+    document.getElementById('ptext').textContent = notesFor(cur);
+    document.getElementById('pslide').textContent = `Slide ${cur + 1} / ${slides.length}`;
+    document.getElementById('pnext').textContent = cur + 1 < slides.length ? `Next: ${title(cur + 1)}` : 'Last slide';
+  }
+  slides.forEach((el, k) => el.classList.toggle('active', k === cur));
+  count.textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, '', `#${cur + 1}`);
+}
+addEventListener('resize', fit);
+if (chan) chan.onmessage = (e) => show(e.data, false);
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'p' || e.key === 'P') { window.open(location.pathname + '?presenter' + location.hash, 'presenter', 'width=1400,height=850'); }
+  else if (e.key === 'f' || e.key === 'F') {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  }
+});
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+// Same-origin live page: zoom in for the lobby (big QR code), out for the match.
+setInterval(() => {
+  document.querySelectorAll('iframe.live').forEach((f) => {
+    try {
+      const doc = f.contentDocument;
+      const z = doc.querySelector('canvas') ? '0.9' : '1.3';
+      if (doc.documentElement.style.zoom !== z) doc.documentElement.style.zoom = z;
+    } catch (e) {}
+  });
+}, 500);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

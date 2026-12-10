@@ -1,0 +1,33 @@
+<section id="round" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Rules</p>
+<h2 class="rise" style="--i:1">One round in four steps</h2>
+</div>
+<div class="row" style="gap:56px;">
+<div class="step rise" style="--i:2">
+<p class="sn">1</p><div class="rule"></div>
+<h3>Meet</h3>
+<p>Another player within the fight radius means an encounter with the nearest one.</p>
+</div>
+<div class="step rise" style="--i:3">
+<p class="sn">2</p><div class="rule"></div>
+<h3>Decide</h3>
+<p>Each side fights with probability <i>a</i>, otherwise flees. Both choose at once.</p>
+</div>
+<div class="step rise" style="--i:4">
+<p class="sn">3</p><div class="rule"></div>
+<h3>Move</h3>
+<p>Fighters hold their ground, fleers run away, everyone else wanders.</p>
+</div>
+<div class="step rise" style="--i:5">
+<p class="sn">4</p><div class="rule"></div>
+<h3>Hit</h3>
+<p>A fighter hits its target. More <i>d</i> hits harder but leaves you easier to hurt. A fleeing target takes half.</p>
+</div>
+</div>
+<div class="row fade" style="--i:7; align-items:center; gap:32px; border-top:1px solid #DED7C8; padding-top:40px;">
+<p class="eyebrow" style="color:#1F5FC2;">Then</p>
+<p style="font-size:32px; color:#14171F;">The arena shrinks: <b>R(t) = max(22, 100 − 2.2t)</b>, reaching its minimum after 35 rounds.</p>
+</div>
+<aside>Every round has four steps, and all players act at the same time. First, meet: if another player is within the fight radius, you are in an encounter with the nearest one. Second, decide: each side fights with probability a, otherwise it flees, and both choose simultaneously without knowing what the other will do. Third, move: fighters hold their ground, fleeing players run away from their opponent, and everyone else wanders randomly. Fourth, hit: a fighter damages its target. More d hits harder but leaves you easier to hurt, and a target that is fleeing only takes half the damage. Then the arena shrinks a little, until it reaches its minimum size after thirty-five rounds.</aside>
+</section>

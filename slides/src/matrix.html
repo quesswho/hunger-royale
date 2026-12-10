@@ -1,0 +1,33 @@
+<section id="matrix" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Analysis</p>
+<h2 class="rise" style="--i:1">Fight or flee as a 2×2 game</h2>
+</div>
+<div class="row" style="align-items:center; gap:96px;">
+<div class="matrix rise" style="--i:2; grid-template-columns:200px 320px 320px;">
+<div></div>
+<div class="mcell"><p class="mhead" style="color:#B8461A;">Fight</p></div>
+<div class="mcell"><p class="mhead" style="color:#1F5FC2;">Flee</p></div>
+<div class="mcell" style="align-items:flex-start;"><p class="mhead" style="color:#B8461A;">Fight</p></div>
+<div class="mcell m-ff"><p class="mval">B − C</p><p class="mnote">both get hit</p></div>
+<div class="mcell m-fl"><p class="mval">ρB</p><p class="mnote">hit a runner</p></div>
+<div class="mcell" style="align-items:flex-start;"><p class="mhead" style="color:#1F5FC2;">Flee</p></div>
+<div class="mcell m-lf"><p class="mval">−ρC</p><p class="mnote">take a glancing hit</p></div>
+<div class="mcell m-ll"><p class="mval">0</p><p class="mnote">nothing happens</p></div>
+</div>
+<div class="col" style="flex:1; gap:36px;">
+<div class="col rise" style="--i:3; gap:8px;">
+<p style="font-size:32px; color:#14171F;"><b>B</b> value of dealing one unit of damage</p>
+<p style="font-size:32px; color:#14171F;"><b>C</b> cost of losing one unit of health</p>
+<p style="font-size:32px; color:#14171F;"><b>ρ</b> share of damage a fleeing player still takes</p>
+</div>
+<div class="col rise" style="--i:5; gap:12px; border-top:1px solid #DED7C8; padding-top:36px;">
+<p style="font-size:32px; color:#14171F; font-weight:600;">A Hawk–Dove game whenever</p>
+<p class="formula" style="color:#B8461A;">C &gt; B / (1 − ρ)</p>
+<p class="biglabel">With ρ = ½: when health is worth more than twice what damage is worth.</p>
+</div>
+</div>
+</div>
+<p class="small fade" style="--i:7">Payoff to the row player in one encounter, with one hit normalised to one unit of damage.</p>
+<aside>We can write one encounter as a two-by-two game, just like Hawk–Dove. We need three quantities. B is the value of dealing one unit of damage, because it brings an opponent closer to elimination and a bounty. C is the cost of losing one unit of health, because it brings you closer to elimination and you lose future survival points. And rho is the share of damage a fleeing player still takes, which is one half in our game. If both fight, both get hit: B minus C. If you fight and they flee, you land a glancing hit on a runner: rho times B. If you flee and they fight, you take that glancing hit: minus rho times C. If both flee, nothing happens. This turns out to be a Hawk–Dove game whenever C is greater than B over one minus rho. With rho equal to one half, that is whenever health is worth more than twice what damage is worth.</aside>
+</section>
