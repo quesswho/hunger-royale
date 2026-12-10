@@ -1,0 +1,229 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{parskip}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\graphicspath{{figures/}}
+
+\title{\textbf{Hunger Royale: Fight or Flee in a Shrinking Arena}\\[4pt]
+\large ENM140 / FIM784 Game Theory and Rationality --- Draft Report}
+\author{Erik Albinsson \and Sebastian Miles}
+\date{Group 7 --- draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We study a multiplayer fight-or-flee game played in a circular arena that shrinks over time. Before a match, each player commits to an aggression level $a\in[0,1]$, the probability of fighting when an opponent is close, and a damage ratio $d\in[0,1]$ that trades defence for offence. Players earn a fixed amount for every round they survive and a bounty for every opponent they eliminate. Reduced to a single encounter between two players, the game is a Hawk--Dove game. Let $\rho$ be the share of damage a fleeing player still takes. When $\rho\ge1/2$ and losing health costs more than $1/(1-\rho)$ times what dealing damage is worth, the unique ESS is a mixed aggression with full defence; otherwise players always fight and may invest in damage. Agent-based simulations of 12-player matches reproduce this structure. Replicator dynamics converge to $a\approx0.47$ with almost no investment in damage. Changing $\rho$ moves the evolved aggression from $0.17$ to $0.69$ in the direction the analysis predicts, and larger bounties raise both aggression and damage investment. The shrinking boundary raises the encounter rate roughly six-fold, and removing it lowers the evolved aggression from $0.47$ to $0.35$.
+\end{abstract}
+
+\section{Introduction}
+
+Animals competing for a resource, firms entering a market and players in a video game all face the same basic choice: escalate and risk injury, or retreat and give up the prize. The Hawk--Dove game of Maynard Smith and Price \cite{maynard1973,maynard1982} captures this choice in its simplest form. Two individuals contest a resource of value $V$; Hawks escalate and Doves retreat, and a contest between two Hawks costs the loser $C$. When $C>V$ neither pure strategy can resist invasion, and the evolutionarily stable strategy (ESS) is to play Hawk with probability $V/C$.
+
+The classic model leaves out two features that matter in many real contests. First, contests are \emph{repeated} within a lifetime, so damage taken now reduces the ability to compete later. Second, contests are \emph{spatial}: who meets whom depends on where individuals are. Spatial structure is known to change evolutionary outcomes qualitatively \cite{nowak1992,szabo2007}. In the spatial Hawk--Dove game specifically, it can shift the equilibrium frequency of Hawks in either direction depending on the payoffs \cite{killingback1996,hauert2004}.
+
+This project studies a game that has both features, inspired by the ``battle royale'' video game genre. Many players move in an arena whose boundary shrinks over time, which forces the survivors together. We call the game \emph{Hunger Royale}. Players earn points for surviving and for eliminating opponents, and each player chooses before the match how aggressive to be and how to split a fixed budget between dealing and resisting damage. Payoffs do not depend on where in the arena a player is, so space affects the game only through who meets whom and how often. We have also built the game as a live classroom tournament in which students choose their strategies on their phones.
+
+Our research question is: \emph{how do aggression and damage--defence allocation interact in a shrinking arena, and which strategies are evolutionarily stable?} We address it in three steps. We first derive the ESS of a two-player reduction of the game analytically (Section~\ref{sec:baseline}). We then simulate full 12-player matches to map the payoff landscape and to run replicator dynamics on a grid of strategies (Sections~\ref{sec:method}--\ref{sec:results}). Finally, we vary the shrink rate, the protection that fleeing offers, lethality and the bounty, and compare the response of the evolved strategy with the analytical predictions (Section~\ref{sec:discussion}).
+
+\section{Model}\label{sec:model}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{arena}
+  \caption{Two moments of one simulated match with 12 players. The dashed circle is the initial arena ($R_0=100$) and the blue disk the current arena $R(t)$. Dot shading shows each player's aggression $a$, and the bar above each player its remaining health. Orange lines are attacks, green arrows are fleeing moves and crosses are eliminated players. By round 30 the arena has shrunk to a third of its initial radius and most players are in an encounter.}
+  \label{fig:arena}
+\end{figure}
+
+\paragraph{Players and strategies.} $N$ players take part in a match (we use $N=12$). Before the match each player $i$ chooses a strategy $(a_i,d_i)\in[0,1]^2$ that stays fixed throughout. The \emph{aggression} $a_i$ is the probability of choosing \emph{Fight} rather than \emph{Flee} in an encounter. The \emph{damage ratio} $d_i$ allocates a fixed budget between offence ($d_i\to1$) and defence ($d_i\to0$). Every player starts with health $H_i=1$ and $P_0=20$ points.
+
+\paragraph{Arena.} Players live on a disk whose radius shrinks linearly to a floor,
+\[
+R(t)=\max\bigl(R_{\min},\,R_0-\delta t\bigr),\qquad R_0=100,\ R_{\min}=22,\ \delta=2.2,
+\]
+so the arena reaches its minimum size after $t\approx35$ rounds (Figure~\ref{fig:arena}). Players start at positions drawn uniformly over the disk. When the arena shrinks, every position is scaled by $R(t)/R(t-1)$.
+
+\paragraph{Rounds.} Each round $t=1,2,\dots$ is resolved simultaneously in four steps.
+\begin{enumerate}
+  \item \emph{Encounters.} A player is \emph{engaged} if another living player is within the fight radius $r_f=18$; its opponent is the nearest such player.
+  \item \emph{Decisions.} Each engaged player independently fights with probability $a_i$ and otherwise flees.
+  \item \emph{Movement.} A fighting player stays in place. A fleeing player moves a distance $0.22\,R(t)$ in the direction, among 24 candidates inside the arena, that maximises its distance from its opponent. An unengaged player takes a step in a uniformly random direction, with length uniform on $[0.05,0.15]\,R(t)$, reflected back inside the boundary if it overshoots.
+  \item \emph{Combat.} A fighting player $i$ deals damage to its opponent $j$,
+  \begin{equation}\label{eq:damage}
+  \Delta_{ij}=\Delta(d_i,d_j)=\lambda\,\frac{1+d_i}{2-d_j},\qquad \lambda=0.25,
+  \end{equation}
+  reduced to $\rho\,\Delta_{ij}$ with $\rho=0.5$ if $j$ fled. If both flee, nobody takes damage. Damage from several attackers adds up, and a player whose health reaches zero is eliminated.
+\end{enumerate}
+The damage function rewards offence through the numerator and penalises it through the denominator: a player with high $d_i$ deals more damage but also takes more. A population that plays $d$ uniformly deals $\lambda(1+d)/(2-d)$ per hit, which rises from $\lambda/2$ at $d=0$ to $2\lambda$ at $d=1$. With $\lambda=0.25$, a fully defensive player therefore survives eight hits from an equally defensive opponent.
+
+\paragraph{Payoffs.} Every player alive at the end of a round earns $s=10$ points. When player $j$ is eliminated, its $n$ attackers that round share a bounty of $P_j/k$, where $P_j$ is $j$'s score at the start of the round and $k=2$ is the \emph{bounty divisor}. Payoffs are the same everywhere in the arena. Eliminated players keep their points, and a player's payoff is its final score.
+
+\paragraph{End of a match.} A match ends when at most one player is alive, or after 20 consecutive rounds in which nobody takes damage (a \emph{stalemate}). The stalemate rule is needed because two players with $a=0$ never damage each other.
+
+\section{Analytical baseline: a two-player encounter}\label{sec:baseline}
+
+To isolate the strategic core, consider a single encounter between two players and value its consequences linearly. Let $B>0$ be the value of one unit of damage dealt (it brings an opponent closer to elimination and a bounty), and $C>0$ the cost of one unit of health lost (it brings oneself closer to elimination and the loss of future survival income). From the combat rules, the expected damage player $i$ receives is
+\begin{equation}\label{eq:expdamage}
+\mathbb{E}[\text{damage to } i]=a_j\,\Delta_{ji}\bigl[a_i+\rho(1-a_i)\bigr],
+\end{equation}
+since $i$ is only hit when $j$ fights, and fleeing reduces the hit by the factor $\rho$. Player $i$'s expected payoff is therefore
+\begin{equation}\label{eq:baseline}
+u_i=B\,a_i\bigl[a_j+\rho(1-a_j)\bigr]\Delta(d_i,d_j)-C\,a_j\bigl[a_i+\rho(1-a_i)\bigr]\Delta(d_j,d_i).
+\end{equation}
+For fixed damage ratios, this is a $2\times2$ game with pure strategies Fight and Flee. With $\Delta$ normalised to one, its payoffs are $B-C$ (Fight vs.\ Fight), $\rho B$ (Fight vs.\ Flee), $-\rho C$ (Flee vs.\ Fight) and $0$ (Flee vs.\ Flee). This is a Hawk--Dove game whenever $B-C<-\rho C$, that is, $C>B/(1-\rho)$.
+
+\begin{proposition}\label{prop:ess}
+For the symmetric game \eqref{eq:baseline} with $\rho\in[1/2,1)$:
+\begin{enumerate}
+  \item If $C>B/(1-\rho)$, the unique symmetric ESS is $a^*=\dfrac{\rho}{1-\rho}\cdot\dfrac{B}{C-B}$, $d^*=0$.
+  \item If $C\le B/(1-\rho)$, the unique symmetric ESS is $a^*=1$, $d^*=\max\!\left(0,\dfrac{2B-C}{B+C}\right)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Sketch]
+Against a population playing $(a,\bar d)$, a player's payoff is linear in its own aggression: $u_i=a_iX(d_i)+(1-a_i)Y(d_i)$, where $X$ is the payoff from fighting and $Y=-\rho Ca\,\Delta(\bar d,d_i)$ the payoff from fleeing. Both depend on the player's own damage ratio. $Y$ is decreasing in $d_i$, so a fleeing player always wants full defence. $X$ has the form $A(1+d_i)-K/(2-d_i)$ with $A,K>0$, so it is strictly concave in $d_i$.
+
+\emph{Case 1.} In a mixed equilibrium the player must be indifferent between fighting and fleeing and must not gain by changing $d_i$ for either action. This requires $\bar d=0$, and indifference $X(0)=Y(0)$ then gives $a^*$, the standard mixed equilibrium of a $2\times2$ anti-coordination game. Fighting with $d_i=0$ is optimal if $X'(0)\le0$. Using the indifference condition, this holds exactly when $\rho\ge1/2$. Mutants that change $a$ alone earn the same payoff against the resident but do worse against themselves, so $(a^*,0)$ is an ESS \cite{maynard1982}.
+
+\emph{Case 2.} With $a=1$, the first-order condition for $X$ at a symmetric profile gives $2-d=(C/B)(1+d)$, which is independent of $\rho$; when $C\ge2B$ the solution is the corner $d^*=0$. Concavity makes the best response unique, and for $\rho\ge1/2$ and $C\le B/(1-\rho)$ fighting beats fleeing, so the equilibrium is strict and hence an ESS.
+\end{proof}
+
+For $\rho<1/2$ fleeing is very protective, and the two actions call for different damage ratios. Near $a^*$, a mutant that always fights and invests in damage can then invade, and no single strategy $(a,d)$ is stable. The baseline instead points to a population split into fighting specialists that invest in damage and fleeing specialists that invest in defence. We do not analyse this case further here. We verified the proposition numerically on a $501\times501$ grid of joint deviations $(a_i,d_i)$ for $\rho\in\{0.5,0.6,0.75\}$, and confirmed that it fails for $\rho\in\{0.25,0.4\}$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.58\textwidth]{baseline}
+  \caption{ESS of the two-player baseline (Proposition~\ref{prop:ess}). Aggression $a^*$ is shown for two values of the flee-damage factor $\rho$; damage investment $d^*$ does not depend on $\rho$ and is positive only when $C<2B$, where players always fight.}
+  \label{fig:baseline}
+\end{figure}
+
+The baseline makes three testable predictions (Figure~\ref{fig:baseline}).
+\begin{enumerate}
+  \item[(P1)] \emph{Aggression scales with $\rho/(1-\rho)$.} When fleeing protects less, fighting is relatively more attractive. Holding $B$ and $C$ fixed, $a^*$ is proportional to the odds $\rho/(1-\rho)$.
+  \item[(P2)] \emph{Damage investment depends only on $C/B$.} It is positive only when dealing damage is worth more than half of what health is worth, in which case everyone fights, and $\rho$ does not affect it.
+  \item[(P3)] \emph{Anything that raises $B/C$ raises both $a^*$ and $d^*$.}
+\end{enumerate}
+The full game is richer than the baseline, and $B$ and $C$ are not constants. Survival income accumulates, so an early loss of health forfeits more future income than a late one: $C$ falls during a match. Scores grow, so bounties $P_j/k$ grow: $B$ rises. The shrinking arena changes how often encounters happen and when. Because strategies are fixed for the whole match, a player must choose one $(a,d)$ that does well on average across these changing conditions. Simulation is needed to find out which.
+
+\section{Simulation method}\label{sec:method}
+
+\paragraph{Engine.} All experiments use the same TypeScript engine as the live classroom game (\path{src/shared/simulation.ts}). Each match is driven by a seeded pseudo-random number generator, so every reported number can be reproduced exactly with the scripts \path{experiments/run.ts} and \path{experiments/plots.py}. Parameter values are those given in Section~\ref{sec:model} unless stated otherwise.
+
+\paragraph{Experiment 1: encounter rate.} To measure what the shrinking boundary does to the game, we played 3000 matches of 12 players with strategies drawn uniformly from $[0,1]^2$. For each round we recorded the share of living players that were engaged. We repeated this with a fixed arena ($\delta=0$).
+
+\paragraph{Experiment 2: payoff landscape.} We placed a focal player at each point of an $11\times11$ grid over $(a,d)$, against 11 opponents with uniformly random strategies, and played 400 matches per grid point (48\,400 matches). We recorded the focal player's final score and whether it won, meaning it had the highest score. This is the best response to a diverse, unevolved population, which resembles a classroom where students choose strategies without prior experience.
+
+\paragraph{Experiment 3: replicator dynamics.} To find which strategies are stable when the population itself evolves, we used a $6\times6$ grid of strategies $a,d\in\{0,0.2,\dots,1\}$ and a population state $x$ over these 36 strategies, initially uniform. In each generation we played 240 matches, each with 12 players drawn independently from $x$, and estimated the mean payoff $\pi_k$ of every strategy present. We then applied the discrete replicator--mutator update \cite{taylor1978,hofbauer1998}
+\[
+x_k'=(1-\mu)\,\frac{x_k\,\pi_k}{\bar\pi}+\frac{\mu}{36},\qquad \bar\pi=\sum_l x_l\pi_l,
+\]
+with mutation rate $\mu=0.002$, which keeps every strategy present at a low level so that it can re-invade. Payoffs are always positive because every player starts with $P_0=20$ points. We ran 150 generations, after which the population means had settled in every run.
+
+\paragraph{Experiment 4: sensitivity.} We repeated Experiment~3 once for each of the following parameter changes, holding all others at their base values: a fixed arena ($\delta=0$); fleeing that protects more or less ($\rho=0.25$, $\rho=0.75$); low and high lethality ($\lambda=0.1$, $\lambda=0.5$); and large and small bounties ($k=1$, $k=4$). The base case was run with two independent seeds to gauge run-to-run variation.
+
+\section{Results}\label{sec:results}
+
+\paragraph{The shrinking arena concentrates conflict in time.} In the shrinking arena, 13\% of living players are engaged in round 1. This rises to a peak of 79\% at round 35, exactly when the boundary reaches $R_{\min}$, and then falls as players are eliminated (Figure~\ref{fig:encounters}, left). In a fixed arena the share stays near 12\% and slowly declines. Most eliminations therefore happen in a short window around rounds 25--45: the number of living players drops from 10.5 at round 21 to 5.0 at round 41. In a fixed arena 10.1 players are still alive at round 41 (Figure~\ref{fig:encounters}, right).
+
+Matches rarely end with a single survivor. With random strategies, 86\% of matches in the shrinking arena end in a stalemate after on average 84 rounds, typically with about three survivors who no longer damage each other. In a fixed arena, 99.9\% of matches end in a stalemate, after 134 rounds on average.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{encounters}
+  \caption{Effect of the shrinking boundary (3000 matches each, random strategies). Left: share of living players in an encounter. Right: mean number of players alive. Curves end where fewer than 300 matches are still running.}
+  \label{fig:encounters}
+\end{figure}
+
+\paragraph{Against a random population, fight moderately and defend.} Figure~\ref{fig:landscape} shows the payoff landscape against random opponents. Mean final score rises with aggression up to about $a=0.6$, then flattens and falls slightly, and it decreases steadily with the damage ratio. A quadratic fit to the 121 grid points (residual standard deviation 23 points) peaks at $a\approx0.55$, $d=0$, at about 750 points. The best single grid points, $(0.6,0.1)$ and $(0.8,0)$, both score 764, within noise of the fitted peak. The worst strategy, $(0,1)$, scores 459.
+
+Never fighting is a poor choice even though it gives the highest chance of survival (30\% for $(0,0)$ against 20\% for $(1,0)$). A pure fleer collects no bounties and won only 2 of its 4400 matches. The win probability is highest for very aggressive strategies, reaching 17\% at $(0.9,0.4)$ against a baseline of $1/12\approx8\%$, and is much less sensitive to $d$ than the mean score is.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{landscape}
+  \caption{Payoff landscape for a focal player against 11 opponents with uniformly random strategies (400 matches per cell). The circle marks the best cell. Cell-to-cell variation of about $\pm25$ points is sampling noise.}
+  \label{fig:landscape}
+\end{figure}
+
+\paragraph{The evolved population is moderately aggressive and fully defensive.} Under replicator dynamics, mean aggression settles within about 10 generations, and mean damage ratio decays towards zero over about 75 generations (Figure~\ref{fig:replicator}, left). The two independent base runs agree closely, ending at $\bar a=0.47$ and $0.46$ with $\bar d\le0.02$. In both runs the most common strategy is $(0.4,0)$, played by 59\% and 66\% of the population respectively; most of the rest plays $(0.6,0)$ (Figure~\ref{fig:replicator}, right). The evolved aggression is a little below the best response to a random population ($a\approx0.55$). A random population contains many players who rarely fight back. Once the population has evolved, opponents fight back more often, which makes fighting costlier. This is the frequency dependence that stabilises Hawk--Dove games at a mixed strategy.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{replicator}
+  \caption{Replicator--mutator dynamics on a $6\times6$ strategy grid. Left: population mean aggression (thick lines) and damage ratio (thin lines) for the base game (two seeds), a fixed arena and a large bounty ($k=1$). Right: final population of base run~1; numbers are percentages (cells below 1\% unlabelled).}
+  \label{fig:replicator}
+\end{figure}
+
+\paragraph{Sensitivity.} Table~\ref{tab:sensitivity} lists the final state of every replicator run. The flee-damage factor $\rho$ has the largest effect: aggression falls to $0.17$ when fleeing protects more ($\rho=0.25$) and rises to $0.69$ when it protects less ($\rho=0.75$). The bounty acts in the same direction as in the baseline: a larger bounty ($k=1$) gives $\bar a=0.60$, and a smaller one ($k=4$) gives $0.32$. Higher lethality ($\lambda=0.5$) gives $0.56$, and lower lethality ($\lambda=0.1$) gives $0.41$. Removing the shrinking boundary lowers aggression from $0.47$ to $0.35$. The damage ratio stays below $0.03$ in every run except two: high lethality ($\bar d=0.09$) and the large bounty ($\bar d=0.06$).
+
+\begin{table}[t]
+  \centering
+  \caption{Final state after 150 generations of replicator--mutator dynamics. $\bar a$ and $\bar d$ are population means; the last two columns give the most common strategy and its share.}
+  \label{tab:sensitivity}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Condition & $\bar a$ & $\bar d$ & Most common $(a,d)$ & Share \\
+    \midrule
+    Base (run 1) & 0.47 & 0.02 & $(0.4,\,0.0)$ & 59\% \\
+    Base (run 2) & 0.46 & 0.01 & $(0.4,\,0.0)$ & 66\% \\
+    Fixed arena, $\delta=0$ & 0.35 & 0.02 & $(0.4,\,0.0)$ & 60\% \\
+    Flee protects more, $\rho=0.25$ & 0.17 & 0.00 & $(0.2,\,0.0)$ & 84\% \\
+    Flee protects less, $\rho=0.75$ & 0.69 & 0.02 & $(0.6,\,0.0)$ & 49\% \\
+    Low lethality, $\lambda=0.1$ & 0.41 & 0.01 & $(0.4,\,0.0)$ & 87\% \\
+    High lethality, $\lambda=0.5$ & 0.56 & 0.09 & $(0.4,\,0.0)$ & 41\% \\
+    Large bounty, $k=1$ & 0.60 & 0.06 & $(0.6,\,0.0)$ & 68\% \\
+    Small bounty, $k=4$ & 0.32 & 0.01 & $(0.4,\,0.0)$ & 49\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{The baseline predicts the direction and rough size of the $\rho$ effect.} Prediction P1 says that, if $B$ and $C$ do not change, aggression is proportional to $\rho/(1-\rho)$. Calibrating on the base run ($\rho=0.5$, $\bar a=0.47$) gives $B/(C-B)\approx0.47$. For $\rho=0.75$ the prediction exceeds one, so the baseline predicts that players always fight. The simulation gives $0.69$: much higher than the base case, but still mixed. A likely reason is that the one-shot baseline ignores repeated encounters. A player that always fights stays in place and can be attacked by several opponents in later rounds, so the real cost of fighting grows faster than the baseline assumes when aggression is high.
+
+For $\rho=0.25$ the proposition does not apply. The Hawk--Dove equilibrium restricted to full defence would give $\tfrac13\cdot0.47\approx0.16$, close to the simulated $0.17$. However, the baseline predicts that this state can be invaded by always-fighting players who invest in damage. The simulated population did not split in this way: $84\%$ of it plays $(0.2,0)$. The invasion advantage in the baseline is small, and in the full game an always-fighting player is exposed to repeated and multiple attacks, which plausibly removes it. Testing this directly, by seeding the population with fighting specialists, is a natural next step.
+
+\paragraph{Damage investment follows $C/B$, not $\rho$.} Prediction P2 says that $\rho$ shifts aggression but not damage investment. The $\rho=0.75$ run confirms this: it is the most aggressive population in our sweep, yet its damage ratio ($0.02$) is no higher than in the base case. In contrast, the large bounty raises $B$ directly and, as P3 predicts, raises both aggression ($0.60$) and damage investment ($0.06$). This distinction, between parameters that change how risky fighting is and parameters that change what fighting is worth, is the clearest qualitative prediction of the baseline that the simulations support.
+
+\paragraph{Effects of the arena and of lethality.} Removing the shrinking boundary lengthens matches from 84 to 134 rounds on average. A player that is eliminated early therefore forfeits more survival income, which raises $C$. In line with the baseline, the evolved aggression falls, from $0.47$ to $0.35$. Lethality is harder to explain. It multiplies both terms of the baseline payoff \eqref{eq:baseline} and cancels, yet $\lambda=0.5$ raises aggression to $0.56$ and damage investment to $0.09$. With high lethality, a fully defensive player is eliminated in four hits rather than eight. The bounty is then more often collected before the opponent escapes, and the one-shot baseline cannot capture this effect. We plan to test this explanation by recording, for each elimination, the round, the victim's score and the number of hits needed.
+
+\paragraph{Mean score versus winning.} The replicator dynamics select on mean score, but the classroom tournament declares the player with the highest score the winner. The two criteria disagree. Against random opponents, win probability is highest around $a=0.9$, whereas mean score is highest around $a=0.55$. A rank-based payoff rewards variance, and kills create variance. For the final report we will repeat Experiment~3 with win probability as the payoff to see whether a ``winner-take-all'' tournament selects for more aggressive play.
+
+\paragraph{Limitations.} Several simplifications limit what our results support. Strategies cannot condition on health, position or time, although the baseline suggests the ideal aggression changes during a match. The replicator runs use a coarse grid (steps of $0.2$), so the evolved aggression is only resolved to about $\pm0.1$. Each sensitivity condition was run with a single seed. The two base runs agree to within $0.01$ in $\bar a$, but differences of a few hundredths between conditions should not be over-interpreted. Most matches end by the stalemate rule rather than by elimination, so the threshold of 20 damage-free rounds is a modelling choice that affects payoffs, and we have not yet varied it.
+
+We also planned to test health regeneration as an extension. With regeneration switched on, matches between aggressive players did not terminate: players heal between fights, so nobody is eliminated, but damage keeps occurring, so the stalemate rule is never triggered. The model needs a round limit before this extension can be studied.
+
+\section{Conclusions}
+
+Reduced to a single encounter, Hunger Royale is a Hawk--Dove game in which the protection offered by fleeing sets how aggressive players should be, and the relative value of damage and health sets how much they should invest in offence. Simulations of the full 12-player game reproduce this structure. The evolved population fights with probability about $0.47$ and invests almost nothing in damage. Making fleeing less protective raises aggression without raising damage investment, while larger bounties raise both, as the baseline predicts. The shrinking arena is not a cosmetic feature: it concentrates encounters in a short window near the end of the shrink and, by shortening matches, makes fighting relatively cheaper, which raises the evolved aggression by about $0.1$.
+
+\section*{Contribution statement}
+\todo{To be completed by the group: principal author(s) of each section, and who did the main modelling, programming, analysis and other work.}
+
+\section*{Statement of external aids}
+\todo{Draft wording --- please review and adjust.} An AI assistant (Claude, Anthropic) was used to help prototype the simulation and tournament code, to write and run the experiment and plotting scripts, and to draft and edit text in this report. The game, research question and modelling choices were formulated by the group. All results were produced with the scripts in the project repository and can be reproduced from them.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{maynard1973} J.~Maynard Smith and G.~R.~Price (1973). The logic of animal conflict. \emph{Nature}, 246, 15--18.
+\bibitem{maynard1982} J.~Maynard Smith (1982). \emph{Evolution and the Theory of Games}. Cambridge University Press.
+\bibitem{taylor1978} P.~D.~Taylor and L.~B.~Jonker (1978). Evolutionarily stable strategies and game dynamics. \emph{Mathematical Biosciences}, 40, 145--156.
+\bibitem{hofbauer1998} J.~Hofbauer and K.~Sigmund (1998). \emph{Evolutionary Games and Population Dynamics}. Cambridge University Press.
+\bibitem{nowak1992} M.~A.~Nowak and R.~M.~May (1992). Evolutionary games and spatial chaos. \emph{Nature}, 359, 826--829.
+\bibitem{killingback1996} T.~Killingback and M.~Doebeli (1996). Spatial evolutionary game theory: Hawks and Doves revisited. \emph{Proceedings of the Royal Society B}, 263, 1135--1144.
+\bibitem{hauert2004} C.~Hauert and M.~Doebeli (2004). Spatial structure often inhibits the evolution of cooperation in the snowdrift game. \emph{Nature}, 428, 643--646.
+\bibitem{szabo2007} G.~Szab\'o and G.~F\'ath (2007). Evolutionary games on graphs. \emph{Physics Reports}, 446, 97--216.
+\end{thebibliography}
+
+\end{document}

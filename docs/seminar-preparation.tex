@@ -1,0 +1,65 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{booktabs}
+
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+
+\title{\vspace{-1.8cm}\textbf{Hunger Royale: Fight or Flee in a Shrinking Arena}\\[4pt]
+\large Seminar Preparation --- Group 7}
+\author{Erik Albinsson, Sebastian Miles \quad$\cdot$\quad Seminar: Monday 14 December 2026}
+\date{\vspace{-1em}}
+
+\begin{document}
+\maketitle
+\vspace{-0.2cm}
+
+\section{Project Summary}
+When is it worth fighting, and how much should you invest in hitting hard rather than surviving hits? The Hawk--Dove game \cite{maynard1973} answers the first question for a single contest between two players. We ask what happens when many players meet repeatedly inside a circular arena that shrinks every round, forcing them closer together as the match goes on.
+
+Before the match, each of $N = 12$ players chooses a fixed strategy $(a_i, d_i) \in [0,1]^2$. The \emph{aggression} $a_i$ is the probability of choosing \emph{Fight} rather than \emph{Flee} when an opponent is close. The \emph{damage ratio} $d_i$ splits a fixed budget between offence ($d_i \to 1$) and defence ($d_i \to 0$). Each player starts with full health and earns points for every round survived and for every opponent eliminated. We ask \emph{which strategies do well, which are evolutionarily stable, and how this depends on the game's parameters.} We study this with a two-player analysis and an agent-based simulation.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Meaning & Base value \\
+\midrule
+$N,\ r_f$ & players per match, fight radius & 12, 18 \\
+$R_0,\ R_{\min},\ \delta$ & initial radius, minimum radius, shrink per round & 100, 22, 2.2 \\
+$\lambda,\ \rho$ & lethality, fraction of damage taken when fleeing & 0.25, 0.5 \\
+$P_0,\ s,\ k$ & starting points, points per round survived, bounty divisor & 20, 10, 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Key Ideas for Following the Presentation}
+
+\textbf{1. Hawk--Dove and the mixed ESS.} Two players compete for a prize of value $V$. A Hawk always fights; a Dove backs off if the other fights. When two Hawks fight, one of them gets injured, at cost $C$. If $C > V$, neither always fighting nor always backing off is stable, and the evolutionarily stable strategy (ESS) is to fight with probability $V/C$ \cite{maynard1973}. A strategy is an ESS if, once everyone plays it, no rare alternative strategy can do better. Our aggression $a$ plays the role of this fighting probability.
+
+\textbf{2. One encounter in our model.} Two players within fight radius choose simultaneously. If both fight, both take damage. If one fights and the other flees, the one fleeing takes a reduced share $\rho$ of the damage and runs. If both flee, nothing happens. Player $i$ deals damage $\Delta_{ij} = \lambda(1 + d_i)/(2 - d_j)$ to player $j$. Fleeing reduces the damage you take but never lets you deal any, and only dealing damage leads to eliminations and bounties.
+
+\textbf{3. One damage ratio for two actions.} A higher $d_i$ makes you hit harder but also makes you easier to hurt. The damage ratio is chosen once but serves both actions: a player who flees only ever takes damage and so wants full defence, while a player who fights may want some offence.
+
+\textbf{4. Space changes the game.} In the classic model every player meets every other at the same rate. Here, players only meet when they are within the fight radius, and spatial structure of this kind is known to change evolutionary outcomes \cite{nowak1992}. Because our arena shrinks, encounters become more frequent over time, so a strategy that avoids fights early may be forced into them late.
+
+\textbf{5. Payoffs, and how protective fleeing is.} A surviving player earns $s$ points per round, and eliminating player $j$ earns $P_j/k$, where $P_j$ is $j$'s current score. The bounty therefore grows with the victim's score, which makes successful players valuable targets later in the match. Our two-player analysis shows that how much fleeing protects ($\rho$) largely sets how aggressive one should be: the less fleeing protects, the more one should fight.
+
+\textbf{6. Replicator dynamics.} To find stable strategies, we simulate a population that evolves over many generations. In each generation, strategies that score above the population average become more common and those that score below become rarer. Where the population settles shows which strategies are stable.
+
+\section{Suggested Reading}
+\begingroup
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{9}\itemsep1pt
+\small
+\bibitem{maynard1973} J.~Maynard Smith and G.~R.~Price (1973). The logic of animal conflict. \emph{Nature}, 246, 15--18. \emph{(The origin of the Hawk--Dove game and the ESS; short.)}
+\bibitem{nowak1992} M.~A.~Nowak and R.~M.~May (1992). Evolutionary games and spatial chaos. \emph{Nature}, 359, 826--829. \emph{(How space changes evolutionary outcomes.)}
+\end{thebibliography}
+\endgroup
+
+\end{document}
