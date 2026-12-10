@@ -47,65 +47,14 @@ export function ArenaCanvas({ match, config, size = 480 }: ArenaCanvasProps) {
     ctx.stroke();
     ctx.restore();
 
-    // Smooth radial payoff gradient inside R(t)
-    const grad = ctx.createRadialGradient(
-      cx,
-      cy,
-      0,
-      cx,
-      cy,
-      Math.max(1, currentPxRadius)
-    );
-    grad.addColorStop(0, "rgba(225, 29, 72, 0.34)");
-    grad.addColorStop(0.5, "rgba(217, 119, 6, 0.22)");
-    grad.addColorStop(1, "rgba(30, 58, 138, 0.22)");
-
+    // Playable area inside R(t) (payoffs are uniform across the arena)
     ctx.beginPath();
     ctx.arc(cx, cy, currentPxRadius, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
+    ctx.fillStyle = "rgba(30, 58, 138, 0.22)";
     ctx.fill();
     ctx.strokeStyle = "rgba(96, 165, 250, 0.7)";
     ctx.lineWidth = 2.2;
     ctx.stroke();
-
-    // Contour rings at 33% and 66% of R(t)
-    const contours = [
-      {
-        frac: 0.33,
-        stroke: "rgba(251, 113, 133, 0.45)",
-        labelColor: "rgba(253, 164, 175, 0.9)",
-      },
-      {
-        frac: 0.66,
-        stroke: "rgba(251, 191, 36, 0.35)",
-        labelColor: "rgba(253, 224, 71, 0.85)",
-      },
-    ];
-    for (const c of contours) {
-      const rPx = currentPxRadius * c.frac;
-      if (rPx < 14) continue;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
-      ctx.strokeStyle = c.stroke;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      const mult = (1 + config.zoneGradient * (1 - c.frac)).toFixed(2);
-      ctx.fillStyle = c.labelColor;
-      ctx.font = "600 10px ui-sans-serif, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`${mult}x`, cx, cy - rPx + 12);
-    }
-
-    if (currentPxRadius > 30) {
-      ctx.fillStyle = "rgba(147, 197, 253, 0.85)";
-      ctx.font = "600 10px ui-sans-serif, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("1.00x", cx, cy - currentPxRadius + 13);
-
-      ctx.fillStyle = "rgba(253, 164, 175, 0.95)";
-      ctx.fillText(`${(1 + config.zoneGradient).toFixed(2)}x`, cx, cy + 4);
-    }
 
     // Movement trails & flee indicators
     for (const p of match.players) {

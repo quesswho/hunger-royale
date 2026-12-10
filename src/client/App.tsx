@@ -203,7 +203,6 @@ export function App() {
   const previewTakePct = Math.round(
     computeDamage(balancedOpp, strategy, state.config) * 100
   );
-  const maxMultiplier = (1 + state.config.zoneGradient).toFixed(1);
 
   return (
     <main className={`container ${route !== "player" ? "wide" : ""}`}>
@@ -367,22 +366,6 @@ export function App() {
                     {hostAuthed ? "HOST READY" : "WAITING FOR HOST"}
                   </span>
                 </div>
-                <div className="zone-legend">
-                  <div className="zone-chip inner">
-                    <strong>Center</strong>
-                    <span>{maxMultiplier}x payoff</span>
-                  </div>
-                  <div className="zone-chip middle">
-                    <strong>Mid-Radius</strong>
-                    <span>
-                      {(1 + state.config.zoneGradient * 0.5).toFixed(1)}x payoff
-                    </span>
-                  </div>
-                  <div className="zone-chip outer">
-                    <strong>Edge</strong>
-                    <span>1.0x payoff</span>
-                  </div>
-                </div>
                 {state.lobbyPlayers.length === 0 ? (
                   <p className="muted">
                     Waiting for students to scan and join...
@@ -434,11 +417,6 @@ export function App() {
                   config={state.config}
                   size={500}
                 />
-                <p className="muted small">
-                  Payoff multiplier scales smoothly from <strong>1.0x</strong>{" "}
-                  at the edge to <strong>{maxMultiplier}x</strong> at the
-                  center.
-                </p>
               </div>
 
               <div className="side-column">
@@ -769,8 +747,8 @@ export function App() {
                   <strong>{Math.round(mySimPlayer.hp * 100)}%</strong>
                 </div>
                 <div className="stat-box">
-                  <span className="stat-label">Zone Multiplier</span>
-                  <strong>{mySimPlayer.multiplier.toFixed(2)}x</strong>
+                  <span className="stat-label">Last Round</span>
+                  <strong>+{mySimPlayer.lastPointsGained.toFixed(1)} pts</strong>
                 </div>
                 <div className="stat-box">
                   <span className="stat-label">Kills</span>
@@ -850,10 +828,11 @@ export function App() {
 
             <div className="rules-box">
               <p>
-                <strong>Payoff Gradient:</strong> Scales smoothly from{" "}
-                <strong>1.0x</strong> at the edge to{" "}
-                <strong>{maxMultiplier}x</strong> at the center as the arena
-                shrinks.
+                <strong>Payoffs:</strong> Every survivor earns{" "}
+                <strong>{state.config.survivalPoints} pts</strong> per round,
+                wherever they are. Eliminating a player earns{" "}
+                <strong>1/{state.config.eliminationDivisor}</strong> of their
+                points.
               </p>
               <p>
                 <strong>Duels:</strong> When two players enter fight range, each

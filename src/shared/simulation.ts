@@ -15,7 +15,6 @@ export const DEFAULT_CONFIG: SimConfig = {
   maxRounds: 40,
   staleRoundsLimit: 20,
   fightRadius: 18,
-  zoneGradient: 1.0,
   lethality: 0.25,
   fleeDamageFactor: 0.5,
   healthRegen: 0,
@@ -57,23 +56,6 @@ export function computeDamage(
   const dAtt = clamp01(attacker.damageRatio);
   const dDef = clamp01(defender.damageRatio);
   return config.lethality * ((1 + dAtt) / (1 + (1 - dDef)));
-}
-
-/**
- * Smooth radial payoff multiplier:
- *   m(r, t) = 1 + gamma * (1 - r / R(t))
- */
-export function getPayoffMultiplier(
-  x: number,
-  y: number,
-  mapRadius: number,
-  config: SimConfig
-): number {
-  if (mapRadius <= 0) return 1 + config.zoneGradient;
-  const r = Math.min(mapRadius, Math.hypot(x, y));
-  return Number(
-    (1 + config.zoneGradient * (1 - r / mapRadius)).toFixed(2)
-  );
 }
 
 export function clampToMap(
@@ -186,12 +168,6 @@ export function createInitialMatch(
       kills: 0,
       alive: true,
       eliminatedRound: null,
-      multiplier: getPayoffMultiplier(
-        pos.x,
-        pos.y,
-        config.initialMapRadius,
-        config
-      ),
       lastAction: "move",
       targetId: null,
       lastDamageTaken: 0,
@@ -392,12 +368,11 @@ export function stepRound(
     }
   }
 
-  // Apply positions, multipliers, and damage
+  // Apply positions and damage
   for (const p of alivePlayers) {
     const pos = nextPositions.get(p.id)!;
     p.x = pos.x;
     p.y = pos.y;
-    p.multiplier = getPayoffMultiplier(p.x, p.y, nextRadius, config);
 
     const dmg = incomingDamage.get(p.id) ?? 0;
     if (dmg > 0) {
@@ -406,7 +381,7 @@ export function stepRound(
     }
   }
 
-  // 6. Process eliminations & bounty payoffs scaled by killer's multiplier
+  // 6. Process eliminations & bounty payoffs
   const eliminatedThisRound = alivePlayers.filter((p) => p.hp <= 0);
   for (const victim of eliminatedThisRound) {
     victim.alive = false;
@@ -422,7 +397,7 @@ export function stepRound(
       for (const killerId of killers) {
         const killer = byId.get(killerId);
         if (!killer) continue;
-        const award = Number((share * killer.multiplier).toFixed(1));
+        const award = Number(share.toFixed(1));
         killer.points = Number((killer.points + award).toFixed(1));
         killer.lastPointsGained = Number((killer.lastPointsGained + award).toFixed(1));
         killer.kills += 1;
@@ -435,7 +410,7 @@ export function stepRound(
 
         roundEvents.push({
           round: nextRound,
-          text: `${killer.name} eliminated ${victim.name} (+${award} pts at ${killer.multiplier.toFixed(2)}x)`,
+          text: `${killer.name} eliminated ${victim.name} (+${award} pts)`,
           kind: "elimination",
         });
       }
@@ -445,9 +420,7 @@ export function stepRound(
   // 7. Survival payoff + constant health regeneration (0 in base model)
   const survivors = players.filter((p) => p.alive);
   for (const p of survivors) {
-    const survivalAward = Number(
-      (config.survivalPoints * p.multiplier).toFixed(1)
-    );
+    const survivalAward = config.survivalPoints;
     p.points = Number((p.points + survivalAward).toFixed(1));
     p.lastPointsGained = Number((p.lastPointsGained + survivalAward).toFixed(1));
     if (config.healthRegen > 0) {

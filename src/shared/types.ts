@@ -13,8 +13,6 @@ export interface SimConfig {
   /** End the match early after this many consecutive rounds with zero damage */
   staleRoundsLimit: number;
   fightRadius: number;
-  /** Smooth radial payoff gradient gamma: m(r,t) = 1 + gamma * (1 - r / R(t)) */
-  zoneGradient: number;
   /** Single combat lethality constant lambda on normalized HP in [0, 1] */
   lethality: number;
   /** Fraction of combat damage taken when fleeing from an attacker (rho in [0, 1]) */
@@ -59,8 +57,6 @@ export interface SimPlayer {
   kills: number;
   alive: boolean;
   eliminatedRound: number | null;
-  /** Current radial payoff multiplier m(r, t) */
-  multiplier: number;
   lastAction: PlayerActionKind;
   targetId: string | null;
   lastDamageTaken: number;

@@ -231,44 +231,6 @@ button:disabled {
   color: #fdba74;
 }
 
-.zone-legend {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 14px;
-  width: 100%;
-}
-
-.zone-legend.compact {
-  margin-top: 12px;
-  margin-bottom: 0;
-}
-
-.zone-chip {
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border: 1px solid transparent;
-}
-
-.zone-chip.inner {
-  background: rgba(190, 18, 60, 0.2);
-  border-color: rgba(251, 113, 133, 0.4);
-}
-
-.zone-chip.middle {
-  background: rgba(180, 83, 9, 0.2);
-  border-color: rgba(251, 191, 36, 0.4);
-}
-
-.zone-chip.outer {
-  background: rgba(30, 58, 138, 0.2);
-  border-color: rgba(96, 165, 250, 0.4);
-}
-
 .player-list {
   list-style: none;
   padding: 0;
