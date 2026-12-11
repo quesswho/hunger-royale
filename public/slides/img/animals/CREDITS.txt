@@ -1,0 +1,5 @@
+Animal photos from Wikimedia Commons:
+tortoise.jpg: File:Testudo hermanni Boettgeri - 01.jpg by NorbertNagel, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Testudo_hermanni_Boettgeri_-_01.jpg
+rabbit.jpg: File:Oryctolagus cuniculus Tasmania 2.jpg by JJ Harrison (https://www.jjharrison.com.au/), CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Oryctolagus_cuniculus_Tasmania_2.jpg
+honeybadger.jpg: File:Honigdachs, honey badger (Mellivora capensis).jpg by Gerhard mauracher, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Honigdachs,_honey_badger_(Mellivora_capensis).jpg
+bee.jpg: File:European honey bee extracts nectar.jpg by John Severns (Severnjc), Public domain, https://commons.wikimedia.org/wiki/File:European_honey_bee_extracts_nectar.jpg

@@ -141,3 +141,16 @@ h3 { font-size: 44px; font-weight: 600; line-height: 1.1; text-transform: upperc
 
 .fragment { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .fragment.visible { opacity: 1; transform: none; }
+
+/* Four extreme strategies (2 x 2) */
+.xgrid { display: grid; grid-template-columns: 190px 1fr 1fr; gap: 16px 20px; align-items: center; }
+.xcol { font-size: 26px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #8A8478; }
+.xrow { font-family: 'Oswald', Arial, sans-serif; font-size: 34px; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
+.xcell { display: flex; gap: 24px; align-items: center; background: #FBF9F4; border: 1px solid #DED7C8; border-radius: 20px; padding: 22px; }
+.xcell.best { border: 3px solid #F0602A; box-shadow: 0 6px 24px rgba(240, 96, 42, 0.18); }
+.xcell h3 { font-size: 40px; }
+.xphoto { width: 190px; height: 190px; border-radius: 14px; object-fit: cover; }
+.xcell .xline { font-size: 25px; line-height: 1.35; color: #4A4F5C; }
+.xstats { display: flex; gap: 22px; }
+.xcell .xstats p { font-size: 22px; color: #8A8478; }
+.xstats b { font-family: 'Oswald', Arial, sans-serif; font-size: 34px; font-weight: 600; color: #14171F; }
