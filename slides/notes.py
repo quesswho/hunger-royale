@@ -50,7 +50,6 @@ NOTES = {
 
 "takeaways": """So, three takeaways. First, fleeing sets the price of fighting. How much a retreat protects you decides how often you should fight, and it moves the evolved aggression from 0.17 to 0.69. Second, defence wins. Investment in damage stays near zero unless almost everyone fights all the time. Third, the arena matters. The shrinking boundary packs the fighting into a short window, and by making matches shorter it raises the evolved aggression from 0.35 to 0.47.""",
 
-"limits": """Our model has clear limitations. Strategies are fixed for the whole match, so players cannot react to their health or to how far the match has gone, even though the analysis suggests the best aggression changes over time. The two-player analysis ignores crowds: in a real match a fighter stands still and can be hit by several players at once, while only hitting back at one. Most matches end by the twenty-round stalemate rule, which is a modelling choice. And our grid is coarse, with one run per setting. As next steps, we want to select on winning instead of average score, since that is what the tournament rewards; test whether fighting and fleeing specialists really emerge when rho is below one half; and add a round limit, so that we can study health regeneration.""",
 
 "end": """To sum up in one line: fight in about half your encounters, and defend fully. Thank you for listening. We are happy to take questions, and the arena on the right is still running if you want to watch a few more matches.""",
 }
