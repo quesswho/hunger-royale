@@ -583,6 +583,29 @@ requestAnimationFrame(draw);
 </div>
 <aside>Here is how the simulation works. We start with a population spread over thirty-six strategies, a six-by-six grid of aggression and damage ratio, all equally common. In each generation we play two hundred and forty matches, each with twelve players drawn from the population. We compute the average final score of each strategy. Then strategies that scored above average become more common and the rest become rarer, with a little mutation so that no strategy disappears for good. That is the replicator dynamics, the standard model of evolution in game theory: success makes a strategy more common. We repeat this for a hundred and fifty generations. The simulation uses the same engine as the game you just played, and every run is seeded, so all of our results can be reproduced exactly.</aside>
 </section>
+<section id="evolved" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result</p>
+<h2 class="rise" style="--i:1">What evolution selects</h2>
+</div>
+<div class="row" style="align-items:center; gap:72px;">
+<div class="col" style="width:500px; gap:48px;">
+<div class="col rise" style="--i:2; gap:8px;">
+<p class="big fight">0.47</p>
+<p class="biglabel">evolved aggression: fight in about half of encounters</p>
+</div>
+<div class="col rise" style="--i:3; gap:8px;">
+<p class="big flee">≈ 0</p>
+<p class="biglabel">evolved damage ratio: defend fully</p>
+</div>
+</div>
+<div class="col fade" style="--i:4; gap:16px;">
+<img src="img/replicator.png" alt="Population mean aggression over 150 generations. It settles at 0.69 when fleeing protects less, 0.47 in the base game, 0.35 in a fixed arena and 0.17 when fleeing protects more. The base game's mean damage ratio falls from 0.5 to almost zero." style="width:1060px; height:600px; object-fit:contain;">
+</div>
+</div>
+<p class="small fade" style="--i:6">Each line is one population evolving for 150 generations. Two independent runs of the base game agree within 0.01.</p>
+<aside>Now we let the population evolve. In the base game, the population settles at an aggression of 0.47: players fight in roughly half of their encounters. The damage ratio drops steadily towards zero, so evolution selects full defence, exactly as the two-player analysis predicted. Two independent runs agree to within 0.01. The coloured lines show what happens when we change how much fleeing protects; we come back to that in a moment. How does this compare with what you chose on your phones?</aside>
+</section>
 <section id="conflict" style="justify-content:space-between;">
 <div class="head">
 <p class="eyebrow rise" style="--i:0">Result</p>
@@ -608,7 +631,25 @@ requestAnimationFrame(draw);
 </div>
 </div>
 <p class="small fade" style="--i:6">3,000 matches of 12 players with random strategies.</p>
-<aside>First, what does the shrinking arena actually do? We played three thousand matches with random strategies and counted how many living players were in an encounter each round. In round one it is thirteen percent. It then climbs steadily and peaks at seventy-nine percent in round thirty-five, exactly when the arena reaches its minimum size. After that it falls again, because most players have been eliminated. The grey line is the same game in an arena that does not shrink: it stays around twelve percent the whole time. So the shrinking arena does not just make fights more likely, it concentrates almost all of the fighting into one short window near the end of the shrink.</aside>
+<aside>Before we look at what moves this result, what does the shrinking arena actually do? We played three thousand matches with random strategies and counted how many living players were in an encounter each round. In round one it is thirteen percent. It then climbs steadily and peaks at seventy-nine percent in round thirty-five, exactly when the arena reaches its minimum size. After that it falls again, because most players have been eliminated. The grey line is the same game in an arena that does not shrink: it stays around twelve percent the whole time. So the shrinking arena does not just make fights more likely, it concentrates almost all of the fighting into one short window near the end of the shrink.</aside>
+</section>
+<section id="sensitivity" style="justify-content:space-between;">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">Result · evolved aggression</p>
+<h2 class="rise" style="--i:1">What moves the equilibrium</h2>
+</div>
+<div class="bars">
+<div class="bar rise" style="--i:2"><p class="lbl">Flee protects more, ρ = 0.25</p><div class="track"><div class="fill flee" style="width:153px;"></div></div><p class="val" style="color:#1F5FC2;">0.17</p></div>
+<div class="bar rise" style="--i:3"><p class="lbl">Small bounty, k = 4</p><div class="track"><div class="fill muted" style="width:288px;"></div></div><p class="val">0.32</p></div>
+<div class="bar rise" style="--i:4"><p class="lbl">Fixed arena</p><div class="track"><div class="fill muted" style="width:315px;"></div></div><p class="val">0.35</p></div>
+<div class="bar rise" style="--i:5"><p class="lbl">Low lethality, λ = 0.1</p><div class="track"><div class="fill muted" style="width:369px;"></div></div><p class="val">0.41</p></div>
+<div class="bar rise" style="--i:6"><p class="lbl"><b style="color:#14171F;">Base game</b></p><div class="track"><div class="fill" style="width:423px;"></div></div><p class="val">0.47</p></div>
+<div class="bar rise" style="--i:7"><p class="lbl">High lethality, λ = 0.5</p><div class="track"><div class="fill muted" style="width:504px;"></div></div><p class="val">0.56</p></div>
+<div class="bar rise" style="--i:8"><p class="lbl">Large bounty, k = 1</p><div class="track"><div class="fill muted" style="width:540px;"></div></div><p class="val">0.60</p></div>
+<div class="bar rise" style="--i:9"><p class="lbl">Flee protects less, ρ = 0.75</p><div class="track"><div class="fill fight" style="width:621px;"></div></div><p class="val" style="color:#B8461A;">0.69</p></div>
+</div>
+<p class="small fade" style="--i:11">Mean aggression after 150 generations. Damage ratio stays below 0.1 in every run.</p>
+<aside>Here is the evolved aggression for every setting we tried. The biggest effect comes from rho, the share of damage you take when fleeing. When fleeing protects more, aggression falls to 0.17; when it protects less, it rises to 0.69. That is the direction the two-player analysis predicts. A smaller bounty lowers aggression, a larger one raises it. Higher lethality also makes players more aggressive, which the two-player analysis does not explain: our guess is that a kill then happens before the opponent can escape. And removing the shrinking arena lowers aggression from 0.47 to 0.35, because longer matches make staying alive worth more. In every run the damage ratio stays below 0.1.</aside>
 </section>
 <section id="landscape" style="justify-content:space-between;">
 <div class="head">
@@ -634,7 +675,7 @@ requestAnimationFrame(draw);
 </div>
 </div>
 <p class="small fade" style="--i:6">One focal player against 11 opponents with uniformly random strategies; 400 matches per cell.</p>
-<aside>Next, which strategy is best if your opponents choose at random, like a classroom where nobody has played before? We placed one player at each point of an eleven-by-eleven grid and played four hundred matches per point against eleven random opponents. Darker means a higher average score. The best strategies fight fairly often, aggression around 0.6 to 0.8, with almost full defence. They score about 764 points on average. The worst strategy is to never fight but invest everything in offence, which wastes the whole budget: 459 points. In general, the score rises with aggression up to a point and falls steadily as the damage ratio grows.</aside>
+<aside>Next, which strategy is best if your opponents choose at random, like a classroom where nobody has played before? We placed one player at each point of an eleven-by-eleven grid and played four hundred matches per point against eleven random opponents. Darker means a higher average score. The best strategies fight fairly often, aggression around 0.6 to 0.8, with almost full defence. They score about 764 points on average. The worst strategy is to never fight but invest everything in offence, which wastes the whole budget: 459 points. In general, the score rises with aggression up to a point and falls steadily as the damage ratio grows. Notice that the best response here is more aggressive than what evolution selected, 0.47. That is the Hawk–Dove logic: against random opponents many players rarely fight back, so aggression pays. Once the whole population is moderately aggressive, opponents fight back more often, and fighting becomes costlier.</aside>
 </section>
 <section id="pacifist" class="accent" style="justify-content:center; gap:40px;">
 <p class="eyebrow rise" style="--i:0; color:#10131C;">Never fighting</p>
@@ -642,47 +683,6 @@ requestAnimationFrame(draw);
 <p class="rise" style="--i:2; font-family:'Oswald', Arial, sans-serif; font-weight:500; font-size:72px; line-height:1.1; color:#10131C; text-transform:uppercase;">in 4,400 matches</p>
 <p class="rise" style="--i:4; font-size:36px; line-height:1.35; color:#10131C; width:1100px;">Players who always flee and defend fully survive more often than anyone (30% of matches), but without kills they almost never finish on top.</p>
 <aside>One result surprised us. Players who never fight and defend fully survive more often than any other strategy: in about thirty percent of matches. But they almost never finish on top. In four thousand four hundred matches, a player who never fights was never the outright winner. The two matches counted here were in fact three-way ties for first place: three survivors with exactly the same score, because none of them had made a kill. Without bounties, survival points alone are not enough to beat players who fight.</aside>
-</section>
-<section id="evolved" style="justify-content:space-between;">
-<div class="head">
-<p class="eyebrow rise" style="--i:0">Result</p>
-<h2 class="rise" style="--i:1">What evolution selects</h2>
-</div>
-<div class="row" style="align-items:center; gap:72px;">
-<div class="col" style="width:500px; gap:48px;">
-<div class="col rise" style="--i:2; gap:8px;">
-<p class="big fight">0.47</p>
-<p class="biglabel">evolved aggression: fight in about half of encounters</p>
-</div>
-<div class="col rise" style="--i:3; gap:8px;">
-<p class="big flee">≈ 0</p>
-<p class="biglabel">evolved damage ratio: defend fully</p>
-</div>
-</div>
-<div class="col fade" style="--i:4; gap:16px;">
-<img src="img/replicator.png" alt="Population mean aggression over 150 generations. It settles at 0.69 when fleeing protects less, 0.47 in the base game, 0.35 in a fixed arena and 0.17 when fleeing protects more. The base game's mean damage ratio falls from 0.5 to almost zero." style="width:1060px; height:600px; object-fit:contain;">
-</div>
-</div>
-<p class="small fade" style="--i:6">Each line is one population evolving for 150 generations. Two independent runs of the base game agree within 0.01.</p>
-<aside>Now we let the population evolve. In the base game, the population settles at an aggression of 0.47: players fight in roughly half of their encounters. The damage ratio drops steadily towards zero, so evolution selects full defence, exactly as the two-player analysis predicted. Two independent runs agree to within 0.01. Notice that this is less aggressive than the best response to random opponents, which was around 0.6 to 0.8. That is the Hawk–Dove logic: against random opponents many players rarely fight back, so aggression pays. Once the whole population is moderately aggressive, opponents fight back more often, and fighting becomes costlier. The coloured lines show what happens when we change how much fleeing protects; that is the next slide. How does this compare with what you chose on your phones?</aside>
-</section>
-<section id="sensitivity" style="justify-content:space-between;">
-<div class="head">
-<p class="eyebrow rise" style="--i:0">Result · evolved aggression</p>
-<h2 class="rise" style="--i:1">What moves the equilibrium</h2>
-</div>
-<div class="bars">
-<div class="bar rise" style="--i:2"><p class="lbl">Flee protects more, ρ = 0.25</p><div class="track"><div class="fill flee" style="width:153px;"></div></div><p class="val" style="color:#1F5FC2;">0.17</p></div>
-<div class="bar rise" style="--i:3"><p class="lbl">Small bounty, k = 4</p><div class="track"><div class="fill muted" style="width:288px;"></div></div><p class="val">0.32</p></div>
-<div class="bar rise" style="--i:4"><p class="lbl">Fixed arena</p><div class="track"><div class="fill muted" style="width:315px;"></div></div><p class="val">0.35</p></div>
-<div class="bar rise" style="--i:5"><p class="lbl">Low lethality, λ = 0.1</p><div class="track"><div class="fill muted" style="width:369px;"></div></div><p class="val">0.41</p></div>
-<div class="bar rise" style="--i:6"><p class="lbl"><b style="color:#14171F;">Base game</b></p><div class="track"><div class="fill" style="width:423px;"></div></div><p class="val">0.47</p></div>
-<div class="bar rise" style="--i:7"><p class="lbl">High lethality, λ = 0.5</p><div class="track"><div class="fill muted" style="width:504px;"></div></div><p class="val">0.56</p></div>
-<div class="bar rise" style="--i:8"><p class="lbl">Large bounty, k = 1</p><div class="track"><div class="fill muted" style="width:540px;"></div></div><p class="val">0.60</p></div>
-<div class="bar rise" style="--i:9"><p class="lbl">Flee protects less, ρ = 0.75</p><div class="track"><div class="fill fight" style="width:621px;"></div></div><p class="val" style="color:#B8461A;">0.69</p></div>
-</div>
-<p class="small fade" style="--i:11">Mean aggression after 150 generations. Damage ratio stays below 0.1 in every run.</p>
-<aside>Here is the evolved aggression for every setting we tried. The biggest effect comes from rho, the share of damage you take when fleeing. When fleeing protects more, aggression falls to 0.17; when it protects less, it rises to 0.69. That is the direction the two-player analysis predicts. A smaller bounty lowers aggression, a larger one raises it. Higher lethality also makes players more aggressive, which the two-player analysis does not explain: our guess is that a kill then happens before the opponent can escape. And removing the shrinking arena lowers aggression from 0.47 to 0.35, because longer matches make staying alive worth more. In every run the damage ratio stays below 0.1.</aside>
 </section>
 <section id="takeaways" style="justify-content:space-between;">
 <div class="head">
