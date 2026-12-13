@@ -61,7 +61,15 @@ export function App() {
   const wsRef = useRef<WebSocket | null>(null);
   const strategySendTimerRef = useRef<number | null>(null);
 
-  const joinUrl = useMemo(() => window.location.origin, []);
+  const [joinUrl, setJoinUrl] = useState(() => window.location.origin);
+  useEffect(() => {
+    fetch("/api/config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c: { publicUrl?: string | null } | null) => {
+        if (c?.publicUrl) setJoinUrl(c.publicUrl);
+      })
+      .catch(() => {});
+  }, []);
   const projectorUrl = useMemo(() => `${window.location.origin}/projector`, []);
 
   useEffect(() => {

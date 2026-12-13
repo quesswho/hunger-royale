@@ -24,6 +24,9 @@ const PORT = Number(process.env.PORT ?? 3000);
 const MAX_PLAYERS = Number(process.env.MAX_PLAYERS ?? 200);
 const HOST_PIN =
   process.env.HOST_PIN?.trim() || String(crypto.randomInt(100000, 999999));
+// Public address for the join QR code (e.g. a tunnel URL), so the projector
+// can be opened on localhost while phones still get a reachable link.
+const PUBLIC_URL = process.env.PUBLIC_URL?.trim().replace(/\/+$/, "") || null;
 
 const PALETTE = [
   "#f97316",
@@ -71,6 +74,10 @@ function verifyPin(candidate: string): boolean {
 
 const app = express();
 app.use(express.json());
+
+app.get("/api/config", (_req, res) => {
+  res.json({ publicUrl: PUBLIC_URL });
+});
 
 app.get("/api/health", (_req, res) => {
   res.json({
